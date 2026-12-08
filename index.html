@@ -1,0 +1,2094 @@
+<!-- Rendered with Happy DOM -->
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Vault — Secure Payment</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#000000;--bg2:#0a0a0a;--panel:#0d0d0d;--panel2:#141414;
+  --gold:#f5b301;--gold2:#ffd54a;--gold3:#b8860b;
+  --blue:#f5b301;--blue2:#ffd54a;--blue3:#b8860b;
+  --red:#ef3d45;--green:#22c55e;
+  --text:#ffffff;--text-dim:#8a8a8a;--border:rgba(245,179,1,.18);
+  --glass:rgba(13,13,13,.85);
+  --shadow:0 10px 30px rgba(0,0,0,.7);
+}
+body.light{
+  --bg:#fafafa;--bg2:#f0f0f0;--panel:#ffffff;--panel2:#f5f5f5;
+  --text:#0a0a0a;--text-dim:#555555;--border:rgba(180,130,0,.2);
+  --glass:rgba(255,255,255,.9);
+  --shadow:0 10px 30px rgba(0,0,0,.06);
+}
+html,body{width:100%;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:'Inter','Segoe UI',system-ui,sans-serif;overflow-x:hidden;overflow-y:auto;
+  -webkit-font-smoothing:antialiased}
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(245,179,1,.10),transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%,rgba(184,134,11,.06),transparent 60%),
+    var(--bg);
+  transition:background .3s ease,color .3s ease;
+  padding-bottom:90px;position:relative;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#f5b301,#b8860b);border-radius:10px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes loadingBar{to{width:100%}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes successPop{0%{transform:scale(0)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes checkDraw{to{stroke-dashoffset:0}}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(-20px) rotate(0) scale(1)}100%{opacity:0;transform:translateY(110vh) rotate(720deg) scale(.3)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+
+.crypto-ticker{
+  position:fixed;top:0;left:0;right:0;z-index:99;height:30px;
+  background:rgba(0,0,0,.95);
+  border-bottom:1px solid rgba(245,179,1,.15);
+  overflow:hidden;display:flex;align-items:center;
+}
+body.light .crypto-ticker{background:rgba(255,255,255,.95)}
+.ticker-track{display:flex;gap:48px;white-space:nowrap;
+  animation:tickerScroll 60s linear infinite;padding-left:20px}
+.ticker-item{display:flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:700;color:var(--text-dim);letter-spacing:.3px}
+.ticker-item .sym{color:var(--gold);font-weight:800}
+.ticker-item .price{color:var(--text);font-weight:800}
+.ticker-item .up{color:#22c55e;font-weight:800}
+.ticker-item .down{color:#ef3d45;font-weight:800}
+
+#appWrapper.hidden{display:none!important}
+.app{width:min(100%,680px);margin:auto;padding:44px 16px 24px;position:relative;z-index:1}
+
+.header{height:64px;display:flex;align-items:center;justify-content:space-between;
+  animation:fadeUp .4s ease;margin-bottom:8px}
+.logo{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:900;
+  letter-spacing:-.5px;color:#fff;font-style:italic;cursor:pointer;user-select:none}
+body.light .logo{color:#0a0a0a}
+.logo-icon-gold{
+  width:42px;height:42px;border-radius:12px;flex:none;
+  background:linear-gradient(145deg,#ffd54a,#f5b301,#b8860b);
+  display:grid;place-items:center;color:#000;font-size:20px;
+  box-shadow:0 4px 12px rgba(245,179,1,.35);position:relative;overflow:hidden}
+.logo-text-gold{color:#f5b301;-webkit-text-fill-color:#f5b301}
+
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:42px;height:42px;border-radius:12px;
+  background:var(--glass);border:1px solid var(--border);color:var(--text-dim);font-size:16px;
+  display:grid;place-items:center;cursor:pointer;transition:all .25s ease}
+.icon-btn:hover{color:var(--gold);border-color:var(--gold)}
+.profile{
+  width:46px;height:46px;border-radius:14px;
+  background:linear-gradient(145deg,rgba(245,179,1,.15),rgba(184,134,11,.05));
+  border:1px solid rgba(245,179,1,.35);color:var(--gold);
+  display:grid;place-items:center;font-size:16px;font-weight:900;
+  cursor:pointer;transition:all .25s ease}
+.profile:hover{border-color:var(--gold);transform:scale(1.05)}
+
+.trust-bar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  margin:8px 0 18px;padding:4px 2px;animation:fadeUp .5s ease}
+.trust-bar::-webkit-scrollbar{display:none}
+.trust-badge{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  padding:9px 14px;border-radius:50px;background:var(--glass);
+  border:1px solid var(--border);font-size:10px;font-weight:800;
+  color:var(--text-dim);letter-spacing:.4px;white-space:nowrap;transition:all .25s ease}
+.trust-badge:hover{border-color:var(--gold);color:var(--gold)}
+.trust-badge i{color:var(--gold);font-size:12px}
+
+.account{
+  position:relative;margin-bottom:20px;padding:22px 24px;
+  border-radius:24px;overflow:hidden;animation:fadeUp .5s ease;
+  background:linear-gradient(135deg,rgba(245,179,1,.08),rgba(184,134,11,.01)),var(--glass);
+  border:1px solid var(--border);box-shadow:var(--shadow);transition:all .3s ease}
+.account:hover{border-color:rgba(245,179,1,.3)}
+.accountTop{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+.vx{
+  width:56px;height:56px;border-radius:18px;flex:none;
+  background:linear-gradient(145deg,#1a1a1a,#0a0a0a);
+  display:grid;place-items:center;color:#f5b301;
+  font-weight:900;font-size:22px;letter-spacing:-.5px;
+  border:1.5px solid rgba(245,179,1,.4);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.uid{font-size:17px;font-weight:800;letter-spacing:.2px;color:var(--text)}
+.secure{
+  display:inline-flex;align-items:center;gap:5px;
+  margin-top:6px;padding:5px 12px;border-radius:50px;
+  background:rgba(245,179,1,.12);border:1px solid rgba(245,179,1,.3);
+  color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.secure::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.divider{height:1px;margin:18px 0 16px;
+  background:linear-gradient(90deg,transparent,rgba(245,179,1,.35),transparent);position:relative;z-index:1}
+.accountBottom{display:flex;justify-content:space-between;align-items:center;
+  gap:10px;position:relative;z-index:1;font-size:11px}
+.node{
+  padding:7px 12px;border-radius:50px;
+  background:rgba(245,179,1,.1);border:1px solid rgba(245,179,1,.25);
+  color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.5px}
+.unverified{color:var(--text-dim);font-size:10px;font-weight:700;
+  display:flex;align-items:center;gap:5px}
+.unverified::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3d45}
+
+.search-filter-row{display:flex;gap:8px;margin-bottom:14px;animation:fadeUp .5s ease}
+.search-box{
+  flex:1;display:flex;align-items:center;gap:10px;padding:0 20px;height:52px;border-radius:16px;
+  background:var(--glass);border:1px solid var(--border);transition:all .25s ease}
+.search-box:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,179,1,.1)}
+.search-box i{color:var(--text-dim);font-size:15px;transition:color .25s}
+.search-box:focus-within i{color:var(--gold)}
+.search-box input{
+  flex:1;height:100%;background:transparent;border:0;outline:0;
+  color:var(--text);font-size:14px;font-weight:600;font-family:inherit}
+.search-box input::placeholder{color:var(--text-dim);font-weight:500}
+
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  margin-bottom:18px;padding:2px;animation:fadeUp .6s ease}
+.filters::-webkit-scrollbar{display:none}
+.filter{
+  flex:0 0 auto;padding:10px 20px;border-radius:50px;background:var(--glass);
+  border:1px solid var(--border);color:var(--text-dim);
+  font-size:12px;font-weight:800;letter-spacing:.5px;
+  cursor:pointer;transition:all .25s ease;text-transform:uppercase;white-space:nowrap}
+.filter:hover{border-color:var(--gold);color:var(--gold)}
+.filter.active{
+  background:linear-gradient(135deg,#f5b301,#ffd54a);
+  border-color:var(--gold);color:#000;box-shadow:0 4px 12px rgba(245,179,1,.4)}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;animation:fadeUp .7s ease}
+.stat{
+  position:relative;padding:18px 12px;border-radius:18px;
+  background:var(--glass);border:1px solid var(--border);text-align:center;transition:all .3s ease}
+.stat:hover{border-color:rgba(245,179,1,.4)}
+.statTitle{color:var(--text-dim);font-size:10px;font-weight:800;
+  letter-spacing:.8px;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.statNum{font-size:26px;font-weight:900;letter-spacing:-.5px;color:var(--text);transition:color .3s}
+.statNum.flash-green{color:#22c55e}
+.statNum.flash-red{color:#ef3d45}
+.yellow{color:var(--gold)}
+
+#cards,#trendingCards{display:grid;grid-template-columns:1fr;gap:18px;position:relative;z-index:1}
+
+.card{position:relative;border-radius:24px;min-height:360px;
+  perspective:1200px;animation:fadeUp .4s ease;transition:transform .3s ease}
+.card-inner{position:relative;width:100%;height:100%;
+  transition:transform .7s cubic-bezier(.4,.2,.2,1);
+  transform-style:preserve-3d;transform-origin:center}
+.card.flipped .card-inner{transform:rotateY(180deg)}
+.card-front,.card-back{position:relative;width:100%;backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;border-radius:24px;overflow:hidden}
+.card-front{
+  background:linear-gradient(135deg,rgba(245,179,1,.05),rgba(184,134,11,.01)),#0a0a0a;
+  border:1px solid var(--border);box-shadow:var(--shadow);transition:border-color .3s ease}
+body.light .card-front{background:linear-gradient(135deg,rgba(245,179,1,.06),rgba(184,134,11,.01)),#ffffff}
+.card:hover .card-front{border-color:rgba(245,179,1,.4)}
+.card-back{
+  position:absolute;top:0;left:0;transform:rotateY(180deg);padding:20px;height:100%;
+  display:flex;flex-direction:column;
+  background:linear-gradient(135deg,rgba(245,179,1,.08),rgba(184,134,11,.01)),#0a0a0a;
+  border:1px solid var(--border);box-shadow:var(--shadow)}
+body.light .card-back{background:linear-gradient(135deg,rgba(245,179,1,.08),rgba(184,134,11,.01)),#ffffff}
+.card-back .back-title{color:var(--gold);font-size:14px;font-weight:900;
+  margin-bottom:14px;text-align:center;letter-spacing:.5px}
+.card-back .detail-row{display:flex;justify-content:space-between;padding:9px 0;
+  border-bottom:1px solid var(--border);font-size:11px}
+.card-back .detail-row:last-of-type{border-bottom:none}
+.card-back .detail-row .label{color:var(--text-dim);font-size:9px;
+  font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.card-back .detail-row .value{color:var(--text);font-size:11px;font-weight:800}
+.card-back .back-buy-btn{
+  width:100%;padding:14px;margin-top:auto;border:0;border-radius:50px;
+  background:linear-gradient(135deg,#f5b301,#ffd54a);color:#000;
+  font-size:14px;font-weight:900;cursor:pointer;
+  transition:all .25s ease;box-shadow:0 4px 12px rgba(245,179,1,.4)}
+.card-back .back-buy-btn:hover{transform:translateY(-2px)}
+.card-back .back-buy-btn.sold-out{background:#2a2a2a;color:#666;cursor:not-allowed}
+.card-back .back-close-btn{
+  padding:12px;margin-top:8px;border:1px solid var(--border);border-radius:50px;
+  background:transparent;color:var(--text-dim);font-size:11px;font-weight:800;cursor:pointer;
+  text-transform:uppercase;letter-spacing:.5px;transition:.25s}
+.card-back .back-close-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+.card-body{padding:20px 22px 14px;cursor:pointer}
+.cardTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.brand{
+  padding:6px 12px;border-radius:50px;
+  background:rgba(245,179,1,.1);border:1px solid rgba(245,179,1,.3);
+  color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.chip{width:42px;height:28px;border-radius:6px;
+  background:linear-gradient(145deg,#ffd54a,#f5b301,#b8860b);
+  position:relative;box-shadow:0 2px 8px rgba(245,179,1,.4)}
+.chip::before,.chip::after{content:'';position:absolute;background:rgba(60,40,0,.4);border-radius:2px}
+.chip::before{top:6px;left:6px;right:6px;height:2px}
+.chip::after{top:13px;left:6px;right:6px;height:2px}
+.bank{margin-bottom:16px;color:var(--text-dim);font-size:11px;font-weight:800;
+  letter-spacing:.8px;text-transform:uppercase}
+.bank strong{color:var(--text);font-weight:900}
+.cardNumber{display:flex;justify-content:space-between;align-items:center;
+  margin:0 0 16px;font-size:17px;font-weight:900;letter-spacing:2px;color:var(--text)}
+.cardNumber span{transition:color .25s}
+.mask{color:var(--text-dim);font-weight:700}
+.info{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.info .label{color:var(--text-dim);font-size:8px;font-weight:800;
+  letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px}
+.info .value{font-size:11px;font-weight:800;color:var(--text);letter-spacing:.3px}
+.info .value.limit{color:#22c55e;font-size:13px}
+.info-group{display:flex;gap:18px}
+.net{display:flex;justify-content:space-between;color:var(--text-dim);
+  font-size:8px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.net span:last-child{color:var(--gold)}
+.progress{height:5px;background:rgba(245,179,1,.1);border-radius:5px;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:5px;
+  background:linear-gradient(90deg,#b8860b,#ffd54a);transition:width 1.5s cubic-bezier(.34,1.2,.64,1)}
+
+.card-actions{display:flex;gap:6px;padding:0 18px 8px}
+.wishlist-btn,.share-btn,.flip-btn{
+  padding:8px 14px;border:1px solid var(--border);border-radius:50px;
+  background:transparent;color:var(--text-dim);font-size:11px;font-weight:700;
+  cursor:pointer;transition:all .25s ease}
+.wishlist-btn:hover,.wishlist-btn.active{border-color:#ef3d45;color:#ef3d45}
+.share-btn:hover{border-color:var(--gold);color:var(--gold)}
+.flip-btn{margin-left:auto}
+.flip-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+.buy{
+  width:calc(100% - 32px);margin:0 16px 16px;padding:16px 20px;
+  border:0;border-radius:50px;color:#000;
+  background:linear-gradient(135deg,#ffd54a 0%,#f5b301 50%,#ffd54a 100%);
+  font-size:15px;font-weight:900;letter-spacing:.8px;cursor:pointer;
+  box-shadow:0 6px 18px rgba(245,179,1,.4);transition:all .25s ease;
+  text-transform:uppercase;position:relative;overflow:hidden}
+.buy:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 25px rgba(245,179,1,.55)}
+.buy:active:not(:disabled){transform:scale(.98)}
+.buy span{background:rgba(0,0,0,.25);color:#fff;padding:4px 14px;margin-left:10px;
+  border-radius:20px;font-size:13px;font-weight:900}
+.buy.sold-out{background:#2a2a2a;color:#666;cursor:not-allowed;box-shadow:none}
+
+.sold-badge{position:absolute;top:12px;right:12px;
+  background:linear-gradient(135deg,#ef3d45,#ff6b6b);color:#fff;
+  padding:5px 12px;border-radius:50px;font-size:9px;font-weight:900;
+  letter-spacing:.8px;z-index:5;text-transform:uppercase}
+.new-badge{position:absolute;top:12px;left:12px;
+  background:linear-gradient(135deg,#f5b301,#ffd54a);color:#000;
+  padding:5px 12px;border-radius:50px;font-size:9px;font-weight:900;
+  letter-spacing:.8px;z-index:5;text-transform:uppercase}
+.viewing-badge{position:absolute;top:12px;right:12px;
+  background:linear-gradient(135deg,#ef3d45,#ff6b6b);color:#fff;
+  padding:5px 12px;border-radius:50px;font-size:9px;font-weight:900;
+  z-index:5;letter-spacing:.3px}
+
+.feedback{
+  margin:8px 18px 18px;padding:11px;border-radius:50px;text-align:center;
+  background:rgba(245,179,1,.05);border:1px solid var(--border);color:var(--text-dim);
+  font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  cursor:pointer;transition:.25s}
+.feedback:hover{border-color:var(--gold);color:var(--gold)}
+.flip-hint{position:absolute;bottom:8px;right:14px;color:var(--text-dim);
+  font-size:9px;font-weight:600;opacity:.4;pointer-events:none}
+
+.reviews-section{margin:26px 0 12px;animation:fadeUp .5s ease}
+.reviews-title{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;padding:0 4px}
+.reviews-title h3{font-size:14px;font-weight:900;letter-spacing:.3px}
+.reviews-title span{color:var(--gold);font-size:12px;font-weight:900}
+.reviews{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 10px}
+.reviews::-webkit-scrollbar{display:none}
+.review-card{flex:0 0 260px;padding:16px;border-radius:18px;background:var(--glass);
+  border:1px solid var(--border);transition:all .25s ease}
+.review-card:hover{border-color:rgba(245,179,1,.4)}
+.review-stars{color:#f5b301;font-size:12px;margin-bottom:8px;letter-spacing:2px}
+.review-text{color:var(--text);font-size:12px;line-height:1.6;font-weight:600;margin-bottom:10px}
+.review-user{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--text-dim);font-weight:800}
+.review-avatar{width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,#f5b301,#b8860b);
+  display:grid;place-items:center;color:#000;font-size:11px;font-weight:900}
+.verified-tag{color:#22c55e;font-size:8px;font-weight:900;margin-left:auto;letter-spacing:.5px}
+
+.notification{
+  position:fixed;top:44px;right:16px;z-index:300;padding:13px 22px;border-radius:50px;
+  background:var(--glass);border:1px solid var(--gold);color:var(--text);
+  font-size:12px;font-weight:700;letter-spacing:.2px;box-shadow:var(--shadow);
+  display:none;max-width:300px;animation:slideDown .3s ease}
+.notification.show{display:block}
+.notification i{color:var(--gold);margin-right:8px}
+
+.history-toggle{
+  width:100%;padding:13px 18px;border:1px solid var(--border);border-radius:14px;
+  background:var(--glass);color:var(--text-dim);font-size:11px;font-weight:800;
+  letter-spacing:.6px;cursor:pointer;transition:all .25s;margin-bottom:14px;text-transform:uppercase}
+.history-toggle:hover{border-color:var(--gold);color:var(--gold)}
+.history-panel{
+  background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:14px;
+  margin-bottom:18px;display:none;max-height:220px;overflow-y:auto}
+.history-panel.show{display:block}
+
+.live{
+  position:fixed;z-index:50;left:50%;bottom:84px;transform:translateX(-50%);
+  width:min(92%,620px);min-height:56px;display:flex;align-items:center;
+  padding:8px 14px;border-radius:50px;background:rgba(0,0,0,.92);
+  border:1px solid rgba(245,179,1,.25);box-shadow:var(--shadow)}
+body.light .live{background:rgba(255,255,255,.95)}
+.liveBadge{flex:none;padding:8px 14px;border-radius:50px;color:#000;
+  background:linear-gradient(135deg,#ffd54a,#f5b301);
+  font-size:10px;font-weight:900;letter-spacing:.5px}
+.liveText{margin-left:10px;line-height:1.35;white-space:nowrap;overflow:hidden;flex:1}
+.liveText strong{font-size:11px;font-weight:800;color:var(--text)}
+.liveText b{color:var(--gold);font-weight:900}
+.liveText small{color:var(--text-dim);font-size:9px;font-weight:600}
+.live-flag{font-size:14px;margin-right:3px}
+
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(0,0,0,.92);border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom))}
+body.light .bottom-nav{background:rgba(255,255,255,.95)}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  color:var(--text-dim);font-size:9px;font-weight:800;letter-spacing:.3px;
+  cursor:pointer;transition:color .25s ease;
+  padding:6px 4px;background:none;border:0;text-transform:uppercase}
+.nav-item i{font-size:19px;transition:transform .25s ease}
+.nav-item.active{color:var(--gold)}
+.nav-item.active i{transform:translateY(-2px)}
+.nav-item:hover{color:var(--gold)}
+
+.screen{min-height:calc(100vh - 20px);padding:12px 0 80px;
+  animation:fadeUp .3s ease;position:relative;z-index:1}
+.secureHead{display:flex;justify-content:space-between;align-items:center;
+  padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:20px}
+.vault{color:var(--gold);font-size:20px;font-weight:900;letter-spacing:.5px}
+.securePill{
+  background:linear-gradient(135deg,#f5b301,#ffd54a);color:#000;
+  padding:6px 16px;border-radius:50px;font-size:10px;font-weight:900;
+  letter-spacing:.6px;margin-left:8px}
+.encrypted{color:var(--text-dim);font-size:9px;font-weight:800;letter-spacing:.6px}
+
+.trend-head{display:flex;align-items:center;gap:14px;
+  padding:6px 0 16px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.trend-back{width:42px;height:42px;flex:none;border-radius:12px;
+  background:var(--glass);border:1px solid var(--border);color:var(--gold);
+  display:grid;place-items:center;font-size:15px;transition:.25s}
+.trend-back:hover{border-color:var(--gold);background:rgba(245,179,1,.1)}
+.trend-title{font-size:19px;font-weight:900;letter-spacing:.3px;line-height:1.15}
+.trend-title span{color:var(--gold)}
+.trend-sub{color:var(--text-dim);font-size:9px;font-weight:800;
+  letter-spacing:.8px;text-transform:uppercase;margin-top:4px}
+
+.loading{min-height:80vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;padding:20px}
+.loader{
+  width:80px;height:80px;border-radius:50%;
+  border:6px solid rgba(245,179,1,.15);
+  border-top-color:#f5b301;border-right-color:#ffd54a;
+  animation:spin 1s linear infinite;
+  display:grid;place-items:center;color:#f5b301;font-size:22px;font-weight:900}
+.loading h2{margin-top:28px;font-size:19px;font-weight:900;letter-spacing:.5px;color:var(--gold)}
+.loading p{margin-top:18px;color:#ffd54a;font-family:'Courier New',monospace;
+  font-size:12px;font-weight:700;letter-spacing:.5px}
+.loadBar{width:80%;max-width:340px;height:6px;background:rgba(245,179,1,.15);
+  border-radius:50px;overflow:hidden;margin-top:26px;position:relative}
+.loadBar i{display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#b8860b,#ffd54a);
+  animation:loadingBar 2.4s cubic-bezier(.4,.1,.2,1) forwards}
+
+.amount{text-align:center;padding:30px 0 26px}
+.amount h1{color:var(--gold);font-size:42px;font-weight:900;letter-spacing:-1px}
+.amount p{margin-top:14px;color:var(--text-dim);font-size:13px;font-weight:700;letter-spacing:.3px}
+.amount b{color:var(--gold);font-weight:900}
+
+.methods{display:flex;flex-direction:column;gap:10px}
+.method{
+  width:100%;min-height:76px;padding:12px 22px 12px 14px;
+  border:1px solid var(--border);border-radius:20px;background:var(--glass);
+  display:flex;align-items:center;cursor:pointer;color:var(--text);text-align:left;
+  transition:all .25s ease;position:relative;overflow:hidden}
+.method:hover{border-color:rgba(245,179,1,.4);transform:translateY(-2px)}
+.methodIcon{
+  width:44px;height:44px;border-radius:14px;flex:none;background:#ffffff;
+  display:grid;place-items:center;overflow:hidden;
+  border:2px solid rgba(245,179,1,.3);position:relative;z-index:1}
+.methodIcon img{width:100%;height:100%;object-fit:contain}
+.methodInfo{margin-left:14px;position:relative;z-index:1}
+.methodName{font-size:15px;font-weight:800;letter-spacing:.2px}
+.methodSub{color:var(--text-dim);margin-top:3px;font-size:10px;font-weight:600}
+.arrow{margin-left:auto;color:var(--gold);font-size:20px;
+  transition:.25s;position:relative;z-index:1;font-weight:300}
+.method:hover .arrow{transform:translateX(4px)}
+
+.qrPage{padding-top:8px;max-width:460px;margin:0 auto}
+.timer{text-align:center;color:#ff4b52;font-size:32px;font-weight:900;
+  margin:8px 0 18px;letter-spacing:2px;font-family:'Courier New',monospace}
+.qrBox{
+  width:min(58vw,230px);aspect-ratio:1;margin:auto auto 20px;
+  padding:16px;border-radius:28px;background:#ffffff;
+  border:3px solid #f5b301;
+  box-shadow:0 0 30px rgba(245,179,1,.4),0 10px 30px rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#qrcode{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#qrcode img,#qrcode canvas{max-width:100%;max-height:100%;display:block;object-fit:contain}
+.qr-loading-overlay{
+  position:absolute;inset:0;background:#ffffff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;z-index:5;transition:opacity .3s ease}
+.qr-loading-overlay.hide{opacity:0;pointer-events:none}
+.qr-loading-overlay .qr-spinner{
+  width:44px;height:44px;border-radius:50%;
+  border:4px solid rgba(245,179,1,.2);
+  border-top-color:#f5b301;border-right-color:#ffd54a;
+  animation:spin .8s linear infinite}
+.qr-loading-overlay .qr-txt{
+  color:#888;font-size:13px;font-weight:800;letter-spacing:.3px}
+.qrLabel{text-align:center;color:var(--gold);font-size:12px;
+  font-weight:800;margin-bottom:20px;line-height:1.6}
+.qrLabel small{color:var(--text-dim);font-weight:600;font-size:11px}
+
+.download-qr{
+  width:100%;padding:14px;border:2px solid var(--border);border-radius:50px;
+  background:transparent;color:var(--text-dim);font-size:13px;font-weight:800;
+  letter-spacing:.5px;cursor:pointer;transition:.25s;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.download-qr:hover{border-color:var(--gold);color:var(--gold)}
+
+.verify{
+  width:100%;padding:17px;border:0;border-radius:50px;
+  background:linear-gradient(135deg,#ffd54a 0%,#f5b301 50%,#ffd54a 100%);
+  color:#000;font-size:16px;font-weight:900;letter-spacing:1px;
+  box-shadow:0 6px 18px rgba(245,179,1,.4);cursor:pointer;transition:all .25s ease;
+  text-transform:uppercase;position:relative;overflow:hidden;margin-bottom:10px}
+.verify:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 25px rgba(245,179,1,.55)}
+.verify:active:not(:disabled){transform:scale(.98)}
+.verify:disabled{opacity:.75;cursor:not-allowed}
+.verify .spinner{display:none;width:20px;height:20px;
+  border:3px solid #000;border-top-color:transparent;
+  border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+.verify.loading .btn-text{display:none}
+.verify.loading .spinner{display:block}
+
+.cancel{
+  width:100%;padding:16px;border-radius:50px;background:transparent;
+  border:2px solid rgba(245,179,1,.35);color:var(--gold);
+  font-size:15px;font-weight:800;letter-spacing:.5px;cursor:pointer;
+  transition:.25s;text-transform:uppercase;margin-bottom:14px}
+.cancel:hover{background:rgba(245,179,1,.1);border-color:var(--gold)}
+
+.upload-section{
+  margin-top:14px;padding:18px;border-radius:20px;
+  border:2px dashed rgba(245,179,1,.3);background:var(--glass);
+  text-align:center;transition:.25s}
+.upload-section:hover{border-color:var(--gold)}
+.upload-section label{color:var(--text-dim);font-size:12px;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:.3px}
+.upload-section label:hover{color:var(--gold)}
+.upload-section label i{color:var(--gold)}
+.upload-section input[type="file"]{display:none}
+.upload-section .preview{margin-top:10px;display:none}
+.upload-section .preview img{max-width:100%;max-height:90px;
+  border-radius:12px;border:1px solid var(--gold)}
+.upload-section .preview.show{display:block}
+.upload-section .file-name{color:var(--text-dim);font-size:10px;margin-top:6px}
+
+.infoBox{margin-top:18px;padding:20px;border-radius:20px;
+  border:1px solid var(--border);background:var(--glass)}
+.infoBox h3{color:var(--gold);font-size:13px;font-weight:900;margin-bottom:12px;letter-spacing:.5px}
+.infoBox p{color:var(--text-dim);line-height:1.8;font-size:12px;font-weight:600}
+
+.success-wrap{min-height:80vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;padding:20px}
+.success-circle{
+  width:120px;height:120px;border-radius:50%;
+  background:linear-gradient(145deg,#f5b301,#b8860b);
+  display:grid;place-items:center;
+  box-shadow:0 0 50px rgba(245,179,1,.5);
+  animation:successPop .5s ease;margin-bottom:28px}
+.success-circle svg{width:64px;height:64px}
+.success-circle path{stroke:#000;stroke-width:5;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:100;stroke-dashoffset:100;
+  animation:checkDraw .7s .2s forwards}
+.success-wrap h2{font-size:26px;font-weight:900;margin-bottom:10px;letter-spacing:-.3px;color:var(--gold)}
+.success-wrap p{color:var(--text-dim);font-size:13px;margin-bottom:24px;font-weight:700}
+
+.order-box{width:100%;max-width:400px;padding:20px;border-radius:22px;
+  background:var(--glass);border:1px solid var(--border);margin-bottom:16px;box-shadow:var(--shadow)}
+.order-row{display:flex;justify-content:space-between;padding:10px 0;font-size:12px;
+  border-bottom:1px solid var(--border)}
+.order-row:last-of-type{border-bottom:none}
+.order-row .lbl{color:var(--text-dim);font-weight:700}
+.order-row .val{color:var(--text);font-weight:800;letter-spacing:.3px}
+.order-row .val.green{color:#22c55e}
+
+.reveal-card{margin-top:14px;padding:16px;border-radius:16px;
+  background:linear-gradient(145deg,rgba(245,179,1,.1),rgba(184,134,11,.02));
+  border:1px dashed var(--gold);text-align:left;font-family:'Courier New',monospace}
+.reveal-card .rc-num{color:var(--gold);font-size:15px;font-weight:900;
+  letter-spacing:3px;margin-bottom:10px}
+.reveal-card .rc-row{display:flex;justify-content:space-between;
+  color:var(--text-dim);font-size:11px;padding:4px 0;font-weight:600}
+.reveal-card .rc-row b{color:var(--text);font-weight:800}
+
+.success-btns{display:flex;gap:10px;width:100%;max-width:400px;margin-top:14px}
+.success-btns button{
+  flex:1;padding:16px;border-radius:50px;font-size:13px;font-weight:900;
+  cursor:pointer;transition:all .25s ease;text-transform:uppercase;letter-spacing:.5px;
+  display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary{border:0;background:linear-gradient(135deg,#f5b301,#ffd54a);
+  color:#000;box-shadow:0 6px 18px rgba(245,179,1,.4)}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-secondary{border:2px solid var(--border);background:transparent;color:var(--text)}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+
+.error{position:fixed;z-index:200;top:44px;left:50%;transform:translateX(-50%);
+  width:min(92%,640px);padding:18px 22px;
+  border:1px solid rgba(239,61,69,.5);border-radius:18px;background:rgba(10,10,10,.96);
+  box-shadow:0 10px 30px rgba(0,0,0,.7);animation:slideDown .3s ease}
+.error b{font-size:14px;font-weight:900;color:#ff6b73;letter-spacing:.2px}
+.error p{margin-top:5px;color:#d8e0e8;line-height:1.5;font-weight:600;font-size:12px}
+
+.verify-loading{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:150;
+  display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.verify-loading.show{display:flex;animation:fadeIn .25s ease}
+.verify-loading .spinner-big{
+  width:60px;height:60px;border:5px solid rgba(245,179,1,.2);
+  border-top-color:#f5b301;border-right-color:#ffd54a;
+  border-radius:50%;animation:spin .8s linear infinite}
+.verify-loading h2{color:var(--gold);margin-top:24px;font-size:19px;font-weight:900;letter-spacing:1px}
+.verify-loading p{color:var(--text-dim);margin-top:8px;font-size:12px;font-weight:600}
+.verify-loading .bar{width:180px;height:4px;background:rgba(245,179,1,.2);
+  border-radius:50px;overflow:hidden;margin-top:20px}
+.verify-loading .bar i{display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#b8860b,#ffd54a);animation:loadingBar .9s ease forwards}
+
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:250;overflow:hidden}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;
+  animation:confettiFall 2s linear forwards}
+
+.identity-screen{
+  position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);
+  display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.identity-screen.show{display:flex;animation:fadeIn .25s ease}
+.identity-card{
+  width:100%;max-width:440px;padding:30px 26px;
+  background:#0a0a0a;border:1px solid rgba(245,179,1,.25);border-radius:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.9),0 0 40px rgba(245,179,1,.1);
+  margin:auto;position:relative;animation:popIn .35s cubic-bezier(.34,1.56,.64,1)}
+.identity-close{
+  position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:10px;
+  background:transparent;border:none;color:var(--text-dim);
+  font-size:18px;cursor:pointer;display:grid;place-items:center;transition:.25s}
+.identity-close:hover{color:#ef3d45}
+.identity-avatar{
+  width:70px;height:70px;margin:0 auto 16px;border-radius:20px;
+  background:linear-gradient(145deg,#1a1a1a,#0a0a0a);
+  border:1.5px solid rgba(245,179,1,.4);
+  display:grid;place-items:center;color:#f5b301;font-size:30px;
+  box-shadow:0 0 30px rgba(245,179,1,.15)}
+.identity-title{
+  text-align:center;color:var(--gold);
+  font-size:20px;font-weight:900;letter-spacing:1.5px;
+  margin-bottom:6px;text-transform:uppercase}
+.identity-sub{
+  text-align:center;color:var(--text-dim);
+  font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:26px}
+.id-label{
+  color:var(--text);font-size:11px;font-weight:900;
+  letter-spacing:1.2px;text-transform:uppercase;
+  margin-bottom:8px;display:block}
+.id-input,.id-select{
+  width:100%;padding:15px 18px;
+  background:#0d0d0d;border:1.5px solid rgba(245,179,1,.35);
+  border-radius:14px;color:var(--text);font-size:14px;font-weight:600;
+  font-family:inherit;outline:none;margin-bottom:18px;
+  transition:all .25s ease;letter-spacing:.3px}
+.id-input:focus,.id-select:focus{
+  border-color:#f5b301;
+  box-shadow:0 0 0 3px rgba(245,179,1,.12),0 0 20px rgba(245,179,1,.15)}
+.id-input::placeholder,.id-select::placeholder{color:#5a5a5a;font-weight:500}
+.id-select{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%23f5b301' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 18px center;
+  padding-right:44px;cursor:pointer}
+.id-select option{background:#0d0d0d;color:#fff}
+.id-btn{
+  width:100%;padding:17px;margin-top:8px;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#2a2a2a,#1a1a1a);
+  color:var(--gold);font-size:14px;font-weight:900;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;
+  transition:all .25s ease;border:1px solid rgba(245,179,1,.25)}
+.id-btn:hover{background:linear-gradient(135deg,#f5b301,#ffd54a);
+  color:#000;border-color:#f5b301;
+  box-shadow:0 8px 25px rgba(245,179,1,.4)}
+.id-btn:disabled{opacity:.5;cursor:not-allowed}
+
+.verified-banner{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:18px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(245,179,1,.12),rgba(245,179,1,.03));
+  border:1.5px solid rgba(245,179,1,.5);
+  margin-bottom:20px;box-shadow:0 0 30px rgba(245,179,1,.15)}
+.verified-banner i{color:#f5b301;font-size:24px}
+.verified-banner span{
+  color:var(--gold);font-size:14px;font-weight:900;
+  letter-spacing:1.5px;text-transform:uppercase}
+.profile-info{
+  background:#0d0d0d;border:1px solid rgba(245,179,1,.15);
+  border-radius:16px;padding:20px;margin-bottom:18px}
+.profile-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 0;font-size:12px;
+  border-bottom:1px solid rgba(255,255,255,.05)}
+.profile-row:last-child{border-bottom:none}
+.profile-row .p-label{
+  color:#8a8a8a;font-size:12px;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase}
+.profile-row .p-value{
+  color:#fff;font-size:13px;font-weight:800;letter-spacing:.5px;text-align:right}
+.profile-row .p-value.gold{color:#f5b301}
+.profile-row .p-value.green{color:#22c55e}
+.profile-row .p-value.green::before{
+  content:'';display:inline-block;width:7px;height:7px;
+  border-radius:50%;background:#22c55e;margin-right:6px;
+  box-shadow:0 0 8px #22c55e;vertical-align:middle}
+.terminate-btn{
+  display:block;width:100%;text-align:center;
+  background:transparent;border:none;color:#ef3d45;
+  font-size:12px;font-weight:900;letter-spacing:1.5px;
+  text-transform:uppercase;cursor:pointer;padding:14px;transition:.25s}
+.terminate-btn:hover{color:#ff6b73;text-shadow:0 0 15px rgba(239,61,69,.5)}
+
+.refer-screen{position:fixed;inset:0;z-index:190;background:rgba(0,0,0,.95);
+  display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.refer-screen.show{display:flex;animation:fadeIn .25s ease}
+.refer-card{width:100%;max-width:420px;padding:32px 26px;
+  background:linear-gradient(145deg,rgba(245,179,1,.1),rgba(184,134,11,.02)),var(--glass);
+  border:1px solid rgba(245,179,1,.35);border-radius:28px;
+  text-align:center;box-shadow:var(--shadow);margin:auto;position:relative;overflow:hidden}
+.refer-icon{width:88px;height:88px;margin:0 auto 18px;border-radius:24px;
+  background:linear-gradient(145deg,rgba(245,179,1,.25),rgba(184,134,11,.05));
+  border:2px solid var(--gold);display:grid;place-items:center;font-size:40px}
+.refer-card h2{color:var(--gold);font-size:24px;font-weight:900;margin-bottom:8px;letter-spacing:.3px}
+.refer-card p{color:var(--text-dim);font-size:12px;line-height:1.7;margin-bottom:22px;font-weight:600}
+.refer-code-box{background:rgba(0,0,0,.5);border:2px dashed var(--gold);
+  border-radius:18px;padding:18px;margin-bottom:18px}
+.refer-code-box small{color:var(--text-dim);font-size:10px;font-weight:800;
+  letter-spacing:1.5px;text-transform:uppercase}
+.refer-code-box .code{font-size:30px;font-weight:900;color:var(--gold);
+  letter-spacing:4px;font-family:'Courier New',monospace;margin-top:8px}
+.refer-stats{display:flex;gap:12px;margin-bottom:22px}
+.refer-stat{flex:1;padding:14px 8px;border-radius:14px;
+  background:rgba(245,179,1,.06);border:1px solid var(--border)}
+.refer-stat .num{font-size:20px;font-weight:900;color:var(--gold)}
+.refer-stat .lbl{font-size:9px;color:var(--text-dim);font-weight:800;
+  letter-spacing:.8px;margin-top:4px;text-transform:uppercase}
+.refer-btns{display:flex;flex-direction:column;gap:10px}
+.refer-btn{padding:15px;border-radius:50px;font-size:13px;font-weight:900;
+  cursor:pointer;transition:all .25s ease;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  border:0;letter-spacing:.5px;text-transform:uppercase}
+.refer-btn.whatsapp{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff}
+.refer-btn.copy{background:linear-gradient(135deg,#f5b301,#ffd54a);color:#000}
+.refer-btn.close{background:transparent;color:var(--text-dim);border:2px solid var(--border)}
+.refer-btn:hover{transform:translateY(-2px)}
+.refer-btn.close:hover{border-color:#ef3d45;color:#ef3d45}
+
+.admin-screen{
+  position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.95);
+  display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.admin-screen.show{display:flex;animation:fadeIn .25s ease}
+.admin-card{
+  width:100%;max-width:500px;padding:30px 24px;
+  background:#0a0a0a;border:1px solid rgba(245,179,1,.45);border-radius:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.9),0 0 50px rgba(245,179,1,.2);
+  margin:auto;position:relative;animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+  max-height:92vh;overflow-y:auto}
+.admin-note{
+  font-size:11px;color:var(--text-dim);text-align:center;
+  margin-top:14px;line-height:1.6;font-weight:600}
+
+/* STOCK MANAGER */
+.admin-section{
+  margin-top:22px;padding-top:18px;border-top:1px dashed rgba(245,179,1,.3)}
+.admin-section-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:900;color:var(--gold);
+  letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:12px}
+.admin-section-title i{font-size:12px}
+.stock-list{
+  max-height:300px;overflow-y:auto;
+  border:1px solid var(--border);border-radius:14px;
+  background:#0d0d0d;margin-bottom:12px}
+.stock-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.05);
+  gap:8px;transition:.2s}
+.stock-row:last-child{border-bottom:none}
+.stock-row.is-sold{opacity:.55}
+.stock-info{flex:1;min-width:0}
+.stock-brand{
+  font-size:11px;font-weight:900;color:#fff;letter-spacing:.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock-row.is-sold .stock-brand{text-decoration:line-through;color:#888}
+.stock-sub{
+  font-size:9px;color:var(--text-dim);margin-top:2px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock-controls{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.stock-sold-btn{
+  padding:5px 10px;border-radius:20px;font-size:9px;font-weight:900;
+  letter-spacing:.5px;cursor:pointer;border:1px solid;transition:.2s;
+  min-width:46px;text-align:center}
+.stock-sold-btn.live{
+  background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.5);color:#22c55e}
+.stock-sold-btn.live:hover{background:rgba(34,197,94,.25)}
+.stock-sold-btn.sold{
+  background:rgba(239,61,69,.15);border-color:rgba(239,61,69,.5);color:#ef3d45}
+.stock-sold-btn.sold:hover{background:rgba(239,61,69,.25)}
+.stock-nodes{
+  display:flex;align-items:center;gap:3px;
+  background:rgba(245,179,1,.08);border:1px solid rgba(245,179,1,.3);
+  border-radius:20px;padding:2px 4px}
+.node-btn{
+  width:22px;height:22px;border-radius:50%;background:transparent;
+  border:none;color:var(--gold);font-size:14px;font-weight:900;
+  cursor:pointer;display:grid;place-items:center;line-height:1;
+  transition:.15s}
+.node-btn:hover{background:rgba(245,179,1,.25)}
+.node-btn:active{transform:scale(.9)}
+.node-val{
+  font-size:11px;font-weight:900;color:var(--gold);
+  min-width:20px;text-align:center;font-family:'Courier New',monospace}
+.stock-save-btn{
+  width:100%;padding:13px;border:0;border-radius:12px;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;font-size:12px;font-weight:900;
+  letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;
+  transition:all .25s ease;box-shadow:0 4px 12px rgba(34,197,94,.3)}
+.stock-save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(34,197,94,.45)}
+.stock-reset-btn{
+  width:100%;padding:11px;margin-top:8px;
+  border:1px solid rgba(239,61,69,.4);border-radius:12px;
+  background:transparent;color:#ef3d45;font-size:11px;font-weight:900;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.2s}
+.stock-reset-btn:hover{background:rgba(239,61,69,.1);border-color:#ef3d45}
+
+@media(max-width:500px){
+  .app{padding:38px 12px 20px}
+  .logo{font-size:19px;gap:10px}
+  .logo-icon-gold{width:36px;height:36px;border-radius:10px;font-size:18px}
+  .profile{width:42px;height:42px;font-size:14px}
+  .icon-btn{width:38px;height:38px;font-size:14px}
+  .account{padding:18px 18px;border-radius:22px}
+  .vx{width:48px;height:48px;font-size:19px;border-radius:16px}
+  .uid{font-size:15px}
+  .card-body{padding:16px 18px 12px}
+  .cardNumber{font-size:15px;letter-spacing:1.5px}
+  .amount h1{font-size:36px}
+  .method{min-height:68px;padding:10px 18px 10px 12px;border-radius:18px}
+  .methodIcon{width:40px;height:40px}
+  .methodName{font-size:14px}
+  .qrBox{width:min(65vw,200px);padding:14px;border-radius:24px}
+  .buy{font-size:14px;padding:15px 18px}
+  .verify{font-size:15px;padding:16px}
+  .timer{font-size:28px}
+  .statNum{font-size:22px}
+  .stat{padding:16px 10px}
+  .filter{padding:9px 18px;font-size:11px}
+  .live{bottom:80px;padding:7px 12px;min-height:52px}
+  .liveBadge{padding:7px 12px;font-size:9px}
+  .liveText strong{font-size:10px}
+  .liveText small{font-size:8px}
+  .notification{top:40px;right:12px;padding:12px 18px;font-size:11px;max-width:280px}
+  .refer-card{padding:26px 20px;border-radius:24px}
+  .refer-code-box .code{font-size:24px;letter-spacing:3px}
+  .identity-card{padding:26px 20px}
+  .identity-title{font-size:17px}
+  .identity-sub{font-size:12px}
+  .id-input,.id-select{padding:14px 16px;font-size:13px}
+  .id-btn{padding:15px;font-size:13px}
+  .trend-title{font-size:17px}
+  .stock-brand{font-size:10px}
+  .stock-sub{font-size:8px}
+}
+@media(min-width:768px){
+  #cards,#trendingCards{grid-template-columns:1fr 1fr;gap:14px}
+  .app{width:min(100%,880px);padding:44px 20px 24px}
+  .qrBox{width:min(45vw,200px)}
+}
+</style>
+</head>
+<body>
+
+<div class="crypto-ticker">
+  <div class="ticker-track">
+    <span class="ticker-item"><span class="sym">BTC</span><span class="price">$43,215</span><span class="up">▲ +2.4%</span></span>
+    <span class="ticker-item"><span class="sym">ETH</span><span class="price">$2,285</span><span class="down">▼ -1.2%</span></span>
+    <span class="ticker-item"><span class="sym">USDT</span><span class="price">₹90.12</span><span class="up">▲ +0.1%</span></span>
+    <span class="ticker-item"><span class="sym">BNB</span><span class="price">$312.45</span><span class="up">▲ +3.1%</span></span>
+    <span class="ticker-item"><span class="sym">SOL</span><span class="price">$98.32</span><span class="down">▼ -0.8%</span></span>
+    <span class="ticker-item"><span class="sym">XRP</span><span class="price">$0.6234</span><span class="up">▲ +1.5%</span></span>
+  </div>
+</div>
+
+<div id="appWrapper">
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="verify-loading" id="verifyLoading">
+  <div class="spinner-big"></div>
+  <h2>VERIFYING PAYMENT</h2>
+  <p>Please wait while we confirm your transaction...</p>
+  <div class="bar"><i></i></div>
+</div>
+
+<div class="notification show" id="notification">
+  <i class="fas fa-hand-wave"></i>
+  <span id="notifText">👋 Welcome to Card Vault!</span>
+</div>
+
+<main id="home" class="app">
+  <header class="header">
+    <div class="logo" id="mainLogo">
+      <div class="logo-icon-gold"><i class="fas fa-credit-card"></i></div>
+      <span>CARD <span class="logo-text-gold">VAULT</span></span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+      <div class="profile" id="profileAvatar" onclick="openIdentity()">R</div>
+    </div>
+  </header>
+
+  <div class="trust-bar">
+    <div class="trust-badge"><i class="fas fa-lock"></i> SSL SECURED</div>
+    <div class="trust-badge"><i class="fas fa-bolt"></i> INSTANT DELIVERY</div>
+    <div class="trust-badge"><i class="fas fa-shield-halved"></i> 100% VERIFIED</div>
+    <div class="trust-badge"><i class="fas fa-rotate-left"></i> MONEY BACK</div>
+    <div class="trust-badge"><i class="fas fa-star"></i> 4.9/5 (2,847)</div>
+  </div>
+
+  <section class="account">
+    <div class="accountTop">
+      <div class="vx" id="userInitial">RO</div>
+      <div>
+        <div class="uid" id="displayUser">UID-902851</div>
+        <div class="secure">Secure Account</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="accountBottom">
+      <div class="node">NODE: GLOBAL-01</div>
+      <div class="unverified">UNVERIFIED REGISTRY</div>
+    </div>
+  </section>
+
+  <div class="search-filter-row">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search cards..." oninput="applyFilters()">
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter active" onclick="filterCards('all',this)">All</button>
+    <button class="filter" onclick="filterCards('visa',this)">Visa</button>
+    <button class="filter" onclick="filterCards('master',this)">Master</button>
+    <button class="filter" onclick="filterCards('rupay',this)">Rupay</button>
+    <button class="filter" onclick="filterCards('amex',this)">Amex</button>
+    <button class="filter" onclick="filterCards('diners',this)">Diners</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="statTitle"><span class="dot"></span>LIVE USERS</div>
+      <div class="statNum" id="users">138</div>
+    </div>
+    <div class="stat">
+      <div class="statTitle"><i class="fas fa-chart-line" style="color:var(--gold)"></i> 30D NETWORK TRAFFIC</div>
+      <div class="statNum yellow">12.4K+</div>
+    </div>
+  </section>
+
+  <button class="history-toggle" onclick="toggleHistory()"><i class="fas fa-clock"></i> Transaction History</button>
+  <div class="history-panel" id="historyPanel">
+    <div style="text-align:center;padding:32px 12px;">
+      <i class="fas fa-receipt" style="font-size:38px;color:rgba(245,179,1,.25);margin-bottom:14px;display:block"></i>
+      <div style="font-size:12px;font-weight:900;color:var(--text-dim);letter-spacing:1px;margin-bottom:6px">NO TRANSACTIONS YET</div>
+      <div style="font-size:11px;color:var(--text-dim);font-weight:600;opacity:.7">Your purchase history will appear here</div>
+    </div>
+  </div>
+
+  <div id="cards"><div class="card" id="card-0"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 12 viewing</div><div class="card-body" onclick="openPanel(0)"><div class="cardTop"><div class="brand">▣ VISA</div><div class="chip"></div></div><div class="bank"><strong>SBI GOLD</strong></div><div class="cardNumber"><span>522412</span><span class="mask">****</span><span class="mask">****</span><span>5262</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹5,000</div></div></div><div class="net"><span>NETWORK</span><span>7 NODES</span></div><div class="progress"><i style="width:72%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(0,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(0,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(0,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(0)">BUY SECURELY <span>₹149</span></button><div class="feedback" onclick="openPanel(0)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ VISA</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">SBI GOLD</span></div><div class="detail-row"><span class="label">Number</span><span class="value">522412 **** **** 5262</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹5,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">7 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹149</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">1.66 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(0)">BUY NOW - ₹149</button><button class="back-close-btn" onclick="flipBack(0)">✕ CLOSE</button></div></div></div><div class="card" id="card-1"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 7 viewing</div><div class="card-body" onclick="openPanel(1)"><div class="cardTop"><div class="brand">▣ VISA</div><div class="chip"></div></div><div class="bank"><strong>ICICI PLATINUM</strong></div><div class="cardNumber"><span>371445</span><span class="mask">****</span><span class="mask">****</span><span>3705</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹8,000</div></div></div><div class="net"><span>NETWORK</span><span>8 NODES</span></div><div class="progress"><i style="width:68%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(1,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(1,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(1,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(1)">BUY SECURELY <span>₹249</span></button><div class="feedback" onclick="openPanel(1)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ VISA</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">ICICI PLATINUM</span></div><div class="detail-row"><span class="label">Number</span><span class="value">371445 **** **** 3705</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹8,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">8 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹249</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">2.77 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(1)">BUY NOW - ₹249</button><button class="back-close-btn" onclick="flipBack(1)">✕ CLOSE</button></div></div></div><div class="card" id="card-2"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 19 viewing</div><div class="card-body" onclick="openPanel(2)"><div class="cardTop"><div class="brand">▣ VISA</div><div class="chip"></div></div><div class="bank"><strong>HDFC SIGNATURE</strong></div><div class="cardNumber"><span>481623</span><span class="mask">****</span><span class="mask">****</span><span>2048</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹15,000</div></div></div><div class="net"><span>NETWORK</span><span>10 NODES</span></div><div class="progress"><i style="width:82%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(2,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(2,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(2,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(2)">BUY SECURELY <span>₹499</span></button><div class="feedback" onclick="openPanel(2)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ VISA</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">HDFC SIGNATURE</span></div><div class="detail-row"><span class="label">Number</span><span class="value">481623 **** **** 2048</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹15,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">10 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹499</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">5.54 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(2)">BUY NOW - ₹499</button><button class="back-close-btn" onclick="flipBack(2)">✕ CLOSE</button></div></div></div><div class="card" id="card-3"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 11 viewing</div><div class="card-body" onclick="openPanel(3)"><div class="cardTop"><div class="brand">▣ VISA</div><div class="chip"></div></div><div class="bank"><strong>AXIS INFINITE</strong></div><div class="cardNumber"><span>491278</span><span class="mask">****</span><span class="mask">****</span><span>8765</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹40,000</div></div></div><div class="net"><span>NETWORK</span><span>12 NODES</span></div><div class="progress"><i style="width:93%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(3,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(3,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(3,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(3)">BUY SECURELY <span>₹999</span></button><div class="feedback" onclick="openPanel(3)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ VISA</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS INFINITE</span></div><div class="detail-row"><span class="label">Number</span><span class="value">491278 **** **** 8765</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹40,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">12 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">11.10 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(3)">BUY NOW - ₹999</button><button class="back-close-btn" onclick="flipBack(3)">✕ CLOSE</button></div></div></div><div class="card" id="card-4"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 23 viewing</div><div class="card-body" onclick="openPanel(4)"><div class="cardTop"><div class="brand">▣ VISA</div><div class="chip"></div></div><div class="bank"><strong>KOTAK BLACK</strong></div><div class="cardNumber"><span>453291</span><span class="mask">****</span><span class="mask">****</span><span>3109</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹1,00,000</div></div></div><div class="net"><span>NETWORK</span><span>15 NODES</span></div><div class="progress"><i style="width:98%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(4,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(4,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(4,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(4)">BUY SECURELY <span>₹1999</span></button><div class="feedback" onclick="openPanel(4)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ VISA</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">KOTAK BLACK</span></div><div class="detail-row"><span class="label">Number</span><span class="value">453291 **** **** 3109</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹1,00,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">15 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹1999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">22.21 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(4)">BUY NOW - ₹1999</button><button class="back-close-btn" onclick="flipBack(4)">✕ CLOSE</button></div></div></div><div class="card" id="card-5"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 5 viewing</div><div class="card-body" onclick="openPanel(5)"><div class="cardTop"><div class="brand">▣ MASTER</div><div class="chip"></div></div><div class="bank"><strong>HDFC PREMIUM</strong></div><div class="cardNumber"><span>453256</span><span class="mask">****</span><span class="mask">****</span><span>2995</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹6,000</div></div></div><div class="net"><span>NETWORK</span><span>6 NODES</span></div><div class="progress"><i style="width:55%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(5,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(5,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(5,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(5)">BUY SECURELY <span>₹165</span></button><div class="feedback" onclick="openPanel(5)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ MASTER</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">HDFC PREMIUM</span></div><div class="detail-row"><span class="label">Number</span><span class="value">453256 **** **** 2995</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹6,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">6 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹165</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">1.83 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(5)">BUY NOW - ₹165</button><button class="back-close-btn" onclick="flipBack(5)">✕ CLOSE</button></div></div></div><div class="card" id="card-6"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 14 viewing</div><div class="card-body" onclick="openPanel(6)"><div class="cardTop"><div class="brand">▣ MASTER</div><div class="chip"></div></div><div class="bank"><strong>ICICI TITANIUM</strong></div><div class="cardNumber"><span>532178</span><span class="mask">****</span><span class="mask">****</span><span>7764</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹10,000</div></div></div><div class="net"><span>NETWORK</span><span>9 NODES</span></div><div class="progress"><i style="width:74%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(6,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(6,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(6,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(6)">BUY SECURELY <span>₹299</span></button><div class="feedback" onclick="openPanel(6)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ MASTER</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">ICICI TITANIUM</span></div><div class="detail-row"><span class="label">Number</span><span class="value">532178 **** **** 7764</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹10,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">9 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹299</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">3.32 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(6)">BUY NOW - ₹299</button><button class="back-close-btn" onclick="flipBack(6)">✕ CLOSE</button></div></div></div><div class="card" id="card-7"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 9 viewing</div><div class="card-body" onclick="openPanel(7)"><div class="cardTop"><div class="brand">▣ MASTER</div><div class="chip"></div></div><div class="bank"><strong>SBI WORLD</strong></div><div class="cardNumber"><span>541290</span><span class="mask">****</span><span class="mask">****</span><span>3321</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹20,000</div></div></div><div class="net"><span>NETWORK</span><span>11 NODES</span></div><div class="progress"><i style="width:88%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(7,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(7,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(7,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(7)">BUY SECURELY <span>₹599</span></button><div class="feedback" onclick="openPanel(7)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ MASTER</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">SBI WORLD</span></div><div class="detail-row"><span class="label">Number</span><span class="value">541290 **** **** 3321</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹20,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">11 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹599</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">6.66 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(7)">BUY NOW - ₹599</button><button class="back-close-btn" onclick="flipBack(7)">✕ CLOSE</button></div></div></div><div class="card" id="card-8"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 8 viewing</div><div class="card-body" onclick="openPanel(8)"><div class="cardTop"><div class="brand">▣ MASTER</div><div class="chip"></div></div><div class="bank"><strong>AXIS ELITE</strong></div><div class="cardNumber"><span>551334</span><span class="mask">****</span><span class="mask">****</span><span>4456</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹60,000</div></div></div><div class="net"><span>NETWORK</span><span>13 NODES</span></div><div class="progress"><i style="width:96%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(8,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(8,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(8,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(8)">BUY SECURELY <span>₹1299</span></button><div class="feedback" onclick="openPanel(8)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ MASTER</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS ELITE</span></div><div class="detail-row"><span class="label">Number</span><span class="value">551334 **** **** 4456</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹60,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">13 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹1299</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">14.43 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(8)">BUY NOW - ₹1299</button><button class="back-close-btn" onclick="flipBack(8)">✕ CLOSE</button></div></div></div><div class="card" id="card-9"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 16 viewing</div><div class="card-body" onclick="openPanel(9)"><div class="cardTop"><div class="brand">▣ MASTER</div><div class="chip"></div></div><div class="bank"><strong>KOTAK BLACK</strong></div><div class="cardNumber"><span>561478</span><span class="mask">****</span><span class="mask">****</span><span>9987</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹1,00,000</div></div></div><div class="net"><span>NETWORK</span><span>18 NODES</span></div><div class="progress"><i style="width:99%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(9,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(9,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(9,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(9)">BUY SECURELY <span>₹1999</span></button><div class="feedback" onclick="openPanel(9)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ MASTER</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">KOTAK BLACK</span></div><div class="detail-row"><span class="label">Number</span><span class="value">561478 **** **** 9987</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹1,00,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">18 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹1999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">22.21 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(9)">BUY NOW - ₹1999</button><button class="back-close-btn" onclick="flipBack(9)">✕ CLOSE</button></div></div></div><div class="card" id="card-10"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 11 viewing</div><div class="card-body" onclick="openPanel(10)"><div class="cardTop"><div class="brand">▣ RUPAY</div><div class="chip"></div></div><div class="bank"><strong>AXIS BURGUNDY</strong></div><div class="cardNumber"><span>453256</span><span class="mask">****</span><span class="mask">****</span><span>5920</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹6,500</div></div></div><div class="net"><span>NETWORK</span><span>9 NODES</span></div><div class="progress"><i style="width:86%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(10,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(10,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(10,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(10)">BUY SECURELY <span>₹175</span></button><div class="feedback" onclick="openPanel(10)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ RUPAY</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS BURGUNDY</span></div><div class="detail-row"><span class="label">Number</span><span class="value">453256 **** **** 5920</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹6,500</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">9 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹175</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">1.94 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(10)">BUY NOW - ₹175</button><button class="back-close-btn" onclick="flipBack(10)">✕ CLOSE</button></div></div></div><div class="card" id="card-11"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 22 viewing</div><div class="card-body" onclick="openPanel(11)"><div class="cardTop"><div class="brand">▣ RUPAY</div><div class="chip"></div></div><div class="bank"><strong>SBI SELECT</strong></div><div class="cardNumber"><span>624178</span><span class="mask">****</span><span class="mask">****</span><span>8316</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹8,500</div></div></div><div class="net"><span>NETWORK</span><span>11 NODES</span></div><div class="progress"><i style="width:91%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(11,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(11,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(11,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(11)">BUY SECURELY <span>₹295</span></button><div class="feedback" onclick="openPanel(11)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ RUPAY</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">SBI SELECT</span></div><div class="detail-row"><span class="label">Number</span><span class="value">624178 **** **** 8316</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹8,500</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">11 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹295</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">3.28 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(11)">BUY NOW - ₹295</button><button class="back-close-btn" onclick="flipBack(11)">✕ CLOSE</button></div></div></div><div class="card" id="card-12"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 14 viewing</div><div class="card-body" onclick="openPanel(12)"><div class="cardTop"><div class="brand">▣ RUPAY</div><div class="chip"></div></div><div class="bank"><strong>ICICI PLATINUM</strong></div><div class="cardNumber"><span>652134</span><span class="mask">****</span><span class="mask">****</span><span>4421</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹13,500</div></div></div><div class="net"><span>NETWORK</span><span>12 NODES</span></div><div class="progress"><i style="width:95%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(12,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(12,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(12,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(12)">BUY SECURELY <span>₹495</span></button><div class="feedback" onclick="openPanel(12)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ RUPAY</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">ICICI PLATINUM</span></div><div class="detail-row"><span class="label">Number</span><span class="value">652134 **** **** 4421</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹13,500</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">12 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹495</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">5.50 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(12)">BUY NOW - ₹495</button><button class="back-close-btn" onclick="flipBack(12)">✕ CLOSE</button></div></div></div><div class="card" id="card-13"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 13 viewing</div><div class="card-body" onclick="openPanel(13)"><div class="cardTop"><div class="brand">▣ RUPAY</div><div class="chip"></div></div><div class="bank"><strong>HDFC GOLD</strong></div><div class="cardNumber"><span>672145</span><span class="mask">****</span><span class="mask">****</span><span>5532</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹40,000</div></div></div><div class="net"><span>NETWORK</span><span>14 NODES</span></div><div class="progress"><i style="width:97%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(13,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(13,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(13,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(13)">BUY SECURELY <span>₹999</span></button><div class="feedback" onclick="openPanel(13)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ RUPAY</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">HDFC GOLD</span></div><div class="detail-row"><span class="label">Number</span><span class="value">672145 **** **** 5532</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹40,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">14 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">11.10 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(13)">BUY NOW - ₹999</button><button class="back-close-btn" onclick="flipBack(13)">✕ CLOSE</button></div></div></div><div class="card" id="card-14"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 9 viewing</div><div class="card-body" onclick="openPanel(14)"><div class="cardTop"><div class="brand">▣ RUPAY</div><div class="chip"></div></div><div class="bank"><strong>AXIS DIAMOND</strong></div><div class="cardNumber"><span>682167</span><span class="mask">****</span><span class="mask">****</span><span>6643</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹1,00,000</div></div></div><div class="net"><span>NETWORK</span><span>16 NODES</span></div><div class="progress"><i style="width:99%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(14,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(14,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(14,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(14)">BUY SECURELY <span>₹1999</span></button><div class="feedback" onclick="openPanel(14)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ RUPAY</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS DIAMOND</span></div><div class="detail-row"><span class="label">Number</span><span class="value">682167 **** **** 6643</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹1,00,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">16 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹1999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">22.21 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(14)">BUY NOW - ₹1999</button><button class="back-close-btn" onclick="flipBack(14)">✕ CLOSE</button></div></div></div><div class="card" id="card-15"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 6 viewing</div><div class="card-body" onclick="openPanel(15)"><div class="cardTop"><div class="brand">▣ AMEX</div><div class="chip"></div></div><div class="bank"><strong>HDFC GOLD</strong></div><div class="cardNumber"><span>378234</span><span class="mask">****</span><span class="mask">****</span><span>3105</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹6,500</div></div></div><div class="net"><span>NETWORK</span><span>8 NODES</span></div><div class="progress"><i style="width:70%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(15,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(15,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(15,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(15)">BUY SECURELY <span>₹199</span></button><div class="feedback" onclick="openPanel(15)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ AMEX</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">HDFC GOLD</span></div><div class="detail-row"><span class="label">Number</span><span class="value">378234 **** **** 3105</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹6,500</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">8 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹199</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">2.21 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(15)">BUY NOW - ₹199</button><button class="back-close-btn" onclick="flipBack(15)">✕ CLOSE</button></div></div></div><div class="card" id="card-16"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 15 viewing</div><div class="card-body" onclick="openPanel(16)"><div class="cardTop"><div class="brand">▣ AMEX</div><div class="chip"></div></div><div class="bank"><strong>ICICI PLATINUM</strong></div><div class="cardNumber"><span>379256</span><span class="mask">****</span><span class="mask">****</span><span>4216</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹15,000</div></div></div><div class="net"><span>NETWORK</span><span>10 NODES</span></div><div class="progress"><i style="width:85%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(16,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(16,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(16,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(16)">BUY SECURELY <span>₹499</span></button><div class="feedback" onclick="openPanel(16)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ AMEX</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">ICICI PLATINUM</span></div><div class="detail-row"><span class="label">Number</span><span class="value">379256 **** **** 4216</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹15,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">10 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹499</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">5.54 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(16)">BUY NOW - ₹499</button><button class="back-close-btn" onclick="flipBack(16)">✕ CLOSE</button></div></div></div><div class="card" id="card-17"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 17 viewing</div><div class="card-body" onclick="openPanel(17)"><div class="cardTop"><div class="brand">▣ AMEX</div><div class="chip"></div></div><div class="bank"><strong>AXIS CENTURION</strong></div><div class="cardNumber"><span>377178</span><span class="mask">****</span><span class="mask">****</span><span>5327</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹70,000</div></div></div><div class="net"><span>NETWORK</span><span>14 NODES</span></div><div class="progress"><i style="width:98%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(17,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(17,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(17,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(17)">BUY SECURELY <span>₹1499</span></button><div class="feedback" onclick="openPanel(17)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ AMEX</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS CENTURION</span></div><div class="detail-row"><span class="label">Number</span><span class="value">377178 **** **** 5327</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹70,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">14 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹1499</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">16.66 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(17)">BUY NOW - ₹1499</button><button class="back-close-btn" onclick="flipBack(17)">✕ CLOSE</button></div></div></div><div class="card" id="card-18"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 27 viewing</div><div class="card-body" onclick="openPanel(18)"><div class="cardTop"><div class="brand">▣ AMEX</div><div class="chip"></div></div><div class="bank"><strong>SBI RESERVE</strong></div><div class="cardNumber"><span>375134</span><span class="mask">****</span><span class="mask">****</span><span>6438</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹1,00,000</div></div></div><div class="net"><span>NETWORK</span><span>20 NODES</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(18,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(18,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(18,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(18)">BUY SECURELY <span>₹1999</span></button><div class="feedback" onclick="openPanel(18)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ AMEX</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">SBI RESERVE</span></div><div class="detail-row"><span class="label">Number</span><span class="value">375134 **** **** 6438</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹1,00,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">20 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹1999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">22.21 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(18)">BUY NOW - ₹1999</button><button class="back-close-btn" onclick="flipBack(18)">✕ CLOSE</button></div></div></div><div class="card" id="card-19"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 4 viewing</div><div class="card-body" onclick="openPanel(19)"><div class="cardTop"><div class="brand">▣ DINERS</div><div class="chip"></div></div><div class="bank"><strong>HDFC CLUB</strong></div><div class="cardNumber"><span>301245</span><span class="mask">****</span><span class="mask">****</span><span>2105</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹5,000</div></div></div><div class="net"><span>NETWORK</span><span>6 NODES</span></div><div class="progress"><i style="width:65%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(19,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(19,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(19,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(19)">BUY SECURELY <span>₹149</span></button><div class="feedback" onclick="openPanel(19)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ DINERS</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">HDFC CLUB</span></div><div class="detail-row"><span class="label">Number</span><span class="value">301245 **** **** 2105</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹5,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">6 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹149</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">1.66 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(19)">BUY NOW - ₹149</button><button class="back-close-btn" onclick="flipBack(19)">✕ CLOSE</button></div></div></div><div class="card" id="card-20"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 12 viewing</div><div class="card-body" onclick="openPanel(20)"><div class="cardTop"><div class="brand">▣ DINERS</div><div class="chip"></div></div><div class="bank"><strong>ICICI PREMIUM</strong></div><div class="cardNumber"><span>302356</span><span class="mask">****</span><span class="mask">****</span><span>3216</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹10,000</div></div></div><div class="net"><span>NETWORK</span><span>9 NODES</span></div><div class="progress"><i style="width:78%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(20,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(20,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(20,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(20)">BUY SECURELY <span>₹299</span></button><div class="feedback" onclick="openPanel(20)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ DINERS</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">ICICI PREMIUM</span></div><div class="detail-row"><span class="label">Number</span><span class="value">302356 **** **** 3216</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹10,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">9 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹299</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">3.32 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(20)">BUY NOW - ₹299</button><button class="back-close-btn" onclick="flipBack(20)">✕ CLOSE</button></div></div></div><div class="card" id="card-21"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 16 viewing</div><div class="card-body" onclick="openPanel(21)"><div class="cardTop"><div class="brand">▣ DINERS</div><div class="chip"></div></div><div class="bank"><strong>AXIS ELITE</strong></div><div class="cardNumber"><span>303467</span><span class="mask">****</span><span class="mask">****</span><span>4327</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹20,000</div></div></div><div class="net"><span>NETWORK</span><span>12 NODES</span></div><div class="progress"><i style="width:92%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(21,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(21,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(21,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(21)">BUY SECURELY <span>₹599</span></button><div class="feedback" onclick="openPanel(21)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ DINERS</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS ELITE</span></div><div class="detail-row"><span class="label">Number</span><span class="value">303467 **** **** 4327</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹20,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">12 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹599</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">6.66 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(21)">BUY NOW - ₹599</button><button class="back-close-btn" onclick="flipBack(21)">✕ CLOSE</button></div></div></div><div class="card" id="card-22"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 18 viewing</div><div class="card-body" onclick="openPanel(22)"><div class="cardTop"><div class="brand">▣ DINERS</div><div class="chip"></div></div><div class="bank"><strong>SBI BLACK</strong></div><div class="cardNumber"><span>304578</span><span class="mask">****</span><span class="mask">****</span><span>5438</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹70,000</div></div></div><div class="net"><span>NETWORK</span><span>15 NODES</span></div><div class="progress"><i style="width:99%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(22,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(22,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(22,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(22)">BUY SECURELY <span>₹1499</span></button><div class="feedback" onclick="openPanel(22)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ DINERS</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">SBI BLACK</span></div><div class="detail-row"><span class="label">Number</span><span class="value">304578 **** **** 5438</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹70,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">15 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹1499</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">16.66 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(22)">BUY NOW - ₹1499</button><button class="back-close-btn" onclick="flipBack(22)">✕ CLOSE</button></div></div></div><div class="card" id="card-23"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 21 viewing</div><div class="card-body" onclick="openPanel(23)"><div class="cardTop"><div class="brand">▣ DINERS</div><div class="chip"></div></div><div class="bank"><strong>KOTAK ROYALE</strong></div><div class="cardNumber"><span>305689</span><span class="mask">****</span><span class="mask">****</span><span>6549</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹1,00,000</div></div></div><div class="net"><span>NETWORK</span><span>19 NODES</span></div><div class="progress"><i style="width:100%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(23,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(23,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(23,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(23)">BUY SECURELY <span>₹1999</span></button><div class="feedback" onclick="openPanel(23)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ DINERS</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">KOTAK ROYALE</span></div><div class="detail-row"><span class="label">Number</span><span class="value">305689 **** **** 6549</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹1,00,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">19 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹1999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">22.21 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(23)">BUY NOW - ₹1999</button><button class="back-close-btn" onclick="flipBack(23)">✕ CLOSE</button></div></div></div></div>
+
+  <section class="reviews-section">
+    <div class="reviews-title">
+      <h3>⭐ Verified Reviews</h3>
+      <span>4.9 / 5.0</span>
+    </div>
+    <div class="reviews">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"Bhai maza aa gaya! 2 min me card mil gaya, working perfectly."</div>
+        <div class="review-user"><div class="review-avatar">R</div><span>Rohit K.</span><span class="verified-tag">✓ VERIFIED</span></div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"Trusted seller. 3 baar order kiya, hamesha instant delivery."</div>
+        <div class="review-user"><div class="review-avatar">P</div><span>Priya S.</span><span class="verified-tag">✓ VERIFIED</span></div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"Support team bohot fast hai. Issue 5 min me solve."</div>
+        <div class="review-user"><div class="review-avatar">A</div><span>Aman V.</span><span class="verified-tag">✓ VERIFIED</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="trendingScreen" class="app hidden">
+  <div class="trend-head">
+    <button class="trend-back" onclick="goHome()"><i class="fas fa-arrow-left"></i></button>
+    <div>
+      <div class="trend-title">🔥 <span>TRENDING</span> NOW</div>
+      <div class="trend-sub">Hot limits • Live stock</div>
+    </div>
+  </div>
+  <div id="trendingCards"><div class="card" id="card-24"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 31 viewing</div><div class="card-body" onclick="openPanel(24)"><div class="cardTop"><div class="brand">▣ VISA</div><div class="chip"></div></div><div class="bank"><strong>SBI GOLD</strong></div><div class="cardNumber"><span>522412</span><span class="mask">****</span><span class="mask">****</span><span>5262</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹5,000</div></div></div><div class="net"><span>NETWORK</span><span>7 NODES</span></div><div class="progress"><i style="width:72%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(24,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(24,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(24,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(24)">BUY SECURELY <span>₹149</span></button><div class="feedback" onclick="openPanel(24)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ VISA</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">SBI GOLD</span></div><div class="detail-row"><span class="label">Number</span><span class="value">522412 **** **** 5262</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹5,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">7 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹149</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">1.66 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(24)">BUY NOW - ₹149</button><button class="back-close-btn" onclick="flipBack(24)">✕ CLOSE</button></div></div></div><div class="card" id="card-25"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 18 viewing</div><div class="card-body" onclick="openPanel(25)"><div class="cardTop"><div class="brand">▣ MASTER</div><div class="chip"></div></div><div class="bank"><strong>ICICI TITANIUM</strong></div><div class="cardNumber"><span>532178</span><span class="mask">****</span><span class="mask">****</span><span>7764</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹8,000</div></div></div><div class="net"><span>NETWORK</span><span>9 NODES</span></div><div class="progress"><i style="width:74%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(25,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(25,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(25,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(25)">BUY SECURELY <span>₹249</span></button><div class="feedback" onclick="openPanel(25)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ MASTER</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">ICICI TITANIUM</span></div><div class="detail-row"><span class="label">Number</span><span class="value">532178 **** **** 7764</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹8,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">9 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹249</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">2.77 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(25)">BUY NOW - ₹249</button><button class="back-close-btn" onclick="flipBack(25)">✕ CLOSE</button></div></div></div><div class="card" id="card-26"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 26 viewing</div><div class="card-body" onclick="openPanel(26)"><div class="cardTop"><div class="brand">▣ RUPAY</div><div class="chip"></div></div><div class="bank"><strong>HDFC GOLD</strong></div><div class="cardNumber"><span>672145</span><span class="mask">****</span><span class="mask">****</span><span>5532</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹15,000</div></div></div><div class="net"><span>NETWORK</span><span>14 NODES</span></div><div class="progress"><i style="width:97%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(26,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(26,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(26,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(26)">BUY SECURELY <span>₹499</span></button><div class="feedback" onclick="openPanel(26)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ RUPAY</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">HDFC GOLD</span></div><div class="detail-row"><span class="label">Number</span><span class="value">672145 **** **** 5532</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹15,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">14 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹499</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">5.54 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(26)">BUY NOW - ₹499</button><button class="back-close-btn" onclick="flipBack(26)">✕ CLOSE</button></div></div></div><div class="card" id="card-27"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 42 viewing</div><div class="card-body" onclick="openPanel(27)"><div class="cardTop"><div class="brand">▣ AMEX</div><div class="chip"></div></div><div class="bank"><strong>AXIS CENTURION</strong></div><div class="cardNumber"><span>377178</span><span class="mask">****</span><span class="mask">****</span><span>5327</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹40,000</div></div></div><div class="net"><span>NETWORK</span><span>14 NODES</span></div><div class="progress"><i style="width:98%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(27,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(27,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(27,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(27)">BUY SECURELY <span>₹999</span></button><div class="feedback" onclick="openPanel(27)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ AMEX</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS CENTURION</span></div><div class="detail-row"><span class="label">Number</span><span class="value">377178 **** **** 5327</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹40,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">14 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">11.10 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(27)">BUY NOW - ₹999</button><button class="back-close-btn" onclick="flipBack(27)">✕ CLOSE</button></div></div></div><div class="card" id="card-28"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 23 viewing</div><div class="card-body" onclick="openPanel(28)"><div class="cardTop"><div class="brand">▣ VISA</div><div class="chip"></div></div><div class="bank"><strong>HDFC SIGNATURE</strong></div><div class="cardNumber"><span>481623</span><span class="mask">****</span><span class="mask">****</span><span>2048</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹10,000</div></div></div><div class="net"><span>NETWORK</span><span>10 NODES</span></div><div class="progress"><i style="width:82%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(28,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(28,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(28,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(28)">BUY SECURELY <span>₹299</span></button><div class="feedback" onclick="openPanel(28)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ VISA</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">HDFC SIGNATURE</span></div><div class="detail-row"><span class="label">Number</span><span class="value">481623 **** **** 2048</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹10,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">10 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹299</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">3.32 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(28)">BUY NOW - ₹299</button><button class="back-close-btn" onclick="flipBack(28)">✕ CLOSE</button></div></div></div><div class="card" id="card-29"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 35 viewing</div><div class="card-body" onclick="openPanel(29)"><div class="cardTop"><div class="brand">▣ DINERS</div><div class="chip"></div></div><div class="bank"><strong>SBI BLACK</strong></div><div class="cardNumber"><span>304578</span><span class="mask">****</span><span class="mask">****</span><span>5438</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹20,000</div></div></div><div class="net"><span>NETWORK</span><span>15 NODES</span></div><div class="progress"><i style="width:99%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(29,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(29,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(29,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(29)">BUY SECURELY <span>₹599</span></button><div class="feedback" onclick="openPanel(29)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ DINERS</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">SBI BLACK</span></div><div class="detail-row"><span class="label">Number</span><span class="value">304578 **** **** 5438</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹20,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">15 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹599</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">6.66 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(29)">BUY NOW - ₹599</button><button class="back-close-btn" onclick="flipBack(29)">✕ CLOSE</button></div></div></div><div class="card" id="card-30"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 20 viewing</div><div class="card-body" onclick="openPanel(30)"><div class="cardTop"><div class="brand">▣ MASTER</div><div class="chip"></div></div><div class="bank"><strong>AXIS ELITE</strong></div><div class="cardNumber"><span>551334</span><span class="mask">****</span><span class="mask">****</span><span>4456</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹13,500</div></div></div><div class="net"><span>NETWORK</span><span>13 NODES</span></div><div class="progress"><i style="width:96%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(30,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(30,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(30,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(30)">BUY SECURELY <span>₹495</span></button><div class="feedback" onclick="openPanel(30)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ MASTER</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS ELITE</span></div><div class="detail-row"><span class="label">Number</span><span class="value">551334 **** **** 4456</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹13,500</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">13 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹495</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">5.50 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(30)">BUY NOW - ₹495</button><button class="back-close-btn" onclick="flipBack(30)">✕ CLOSE</button></div></div></div><div class="card" id="card-31"><div class="card-inner"><div class="card-front"><div class="new-badge">NEW</div><div class="viewing-badge">🔥 29 viewing</div><div class="card-body" onclick="openPanel(31)"><div class="cardTop"><div class="brand">▣ RUPAY</div><div class="chip"></div></div><div class="bank"><strong>AXIS DIAMOND</strong></div><div class="cardNumber"><span>682167</span><span class="mask">****</span><span class="mask">****</span><span>6643</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹40,000</div></div></div><div class="net"><span>NETWORK</span><span>16 NODES</span></div><div class="progress"><i style="width:99%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(31,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(31,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(31,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(31)">BUY SECURELY <span>₹999</span></button><div class="feedback" onclick="openPanel(31)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ RUPAY</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">AXIS DIAMOND</span></div><div class="detail-row"><span class="label">Number</span><span class="value">682167 **** **** 6643</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹40,000</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">16 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹999</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">11.10 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(31)">BUY NOW - ₹999</button><button class="back-close-btn" onclick="flipBack(31)">✕ CLOSE</button></div></div></div><div class="card" id="card-32"><div class="card-inner"><div class="card-front"><div class="viewing-badge">🔥 15 viewing</div><div class="card-body" onclick="openPanel(32)"><div class="cardTop"><div class="brand">▣ VISA</div><div class="chip"></div></div><div class="bank"><strong>KOTAK BLACK</strong></div><div class="cardNumber"><span>453291</span><span class="mask">****</span><span class="mask">****</span><span>3109</span></div><div class="info"><div class="info-group"><div><div class="label">VALID THRU</div><div class="value">08/29</div></div><div><div class="label">CVV</div><div class="value">***</div></div></div><div><div class="label">AVAILABLE LIMIT</div><div class="value limit">₹6,500</div></div></div><div class="net"><span>NETWORK</span><span>15 NODES</span></div><div class="progress"><i style="width:98%"></i></div></div><div class="card-actions"><button class="wishlist-btn " onclick="toggleWishlist(32,event)"><i class="far fa-heart"></i></button><button class="share-btn" onclick="shareCard(32,event)"><i class="fas fa-share-alt"></i></button><button class="flip-btn" onclick="toggleFlip(32,event)"><i class="fas fa-sync-alt"></i> FLIP</button></div><button class="buy " onclick="startCheckout(32)">BUY SECURELY <span>₹199</span></button><div class="feedback" onclick="openPanel(32)">VIEW NODE FEEDBACK</div><div class="flip-hint">↻ Flip for details</div></div><div class="card-back"><div class="back-title">✦ CARD DETAILS</div><div class="detail-row"><span class="label">Brand</span><span class="value">▣ VISA</span></div><div class="detail-row"><span class="label">Bank</span><span class="value">KOTAK BLACK</span></div><div class="detail-row"><span class="label">Number</span><span class="value">453291 **** **** 3109</span></div><div class="detail-row"><span class="label">Limit</span><span class="value">₹6,500</span></div><div class="detail-row"><span class="label">Nodes</span><span class="value">15 NODES</span></div><div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹199</span></div><div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">2.21 USDT</span></div><button class="back-buy-btn " onclick="startCheckout(32)">BUY NOW - ₹199</button><button class="back-close-btn" onclick="flipBack(32)">✕ CLOSE</button></div></div></div></div>
+</main>
+
+<div class="live" id="liveBar">
+  <div class="liveBadge">⚡ LIVE</div>
+  <div class="liveText">
+    <strong><span class="live-flag" id="liveFlag">🇮🇳</span> <span id="liveName">Rahul</span> from <b id="liveCity">Mumbai</b></strong><br>
+    <small>Just bought <span id="liveCardType">RUPAY</span> for ₹<span id="liveAmount">215</span> • <span id="liveTime">2 min ago</span></small>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" id="navHome" onclick="navTo(this,'home')"><i class="fas fa-home"></i>Home</button>
+  <button class="nav-item" id="navTrending" onclick="navTo(this,'trending')"><i class="fas fa-fire"></i>Trending</button>
+  <button class="nav-item" id="navRefer" onclick="navTo(this,'refer')"><i class="fas fa-gift"></i>Refer</button>
+  <button class="nav-item" id="navProfile" onclick="navTo(this,'profile')"><i class="fas fa-user"></i>Profile</button>
+</nav>
+
+<section id="loadingScreen" class="screen hidden">
+  <div class="loading">
+    <div class="loader">▣</div>
+    <h2>ESTABLISHING SECURE CONNECTION</h2>
+    <p>Redirecting to Secure Gateway ...</p>
+    <p style="color:var(--gold);font-family:monospace;font-size:11px;margin-top:12px;letter-spacing:.5px">
+      SESSION: <span id="sessionId">VX-0x5C45EF</span><br>
+      IP: <span id="fakeIP">103.163.71.232</span>
+    </p>
+    <div class="loadBar"><i></i></div>
+  </div>
+</section>
+
+<section id="methodsScreen" class="screen hidden">
+  <div class="secureHead">
+    <div><span class="vault">Vault</span><span class="securePill">SECURE</span></div>
+    <span class="encrypted">ENCRYPTED 256-BIT</span>
+  </div>
+  <div class="amount">
+    <h1 id="payAmount">₹149</h1>
+    <p>USDT: <b id="usdtAmount">1.65</b> USDT</p>
+  </div>
+  <div class="methods">
+    <button class="method" onclick="openQR('Paytm')">
+      <div class="methodIcon"><img src="https://i.ibb.co/whnRk4pz/e74585315926.jpg" alt="Paytm" loading="lazy"></div>
+      <div class="methodInfo"><div class="methodName">Paytm</div><div class="methodSub">Instant verification</div></div>
+      <div class="arrow">→</div>
+    </button>
+    <button class="method" onclick="openQR('PhonePe')">
+      <div class="methodIcon"><img src="https://i.ibb.co/S4DtMNqm/ae4de21667e6.jpg" alt="PhonePe" loading="lazy"></div>
+      <div class="methodInfo"><div class="methodName">PhonePe</div><div class="methodSub">Fast &amp; Secure</div></div>
+      <div class="arrow">→</div>
+    </button>
+    <button class="method" onclick="openQR('Google Pay')">
+      <div class="methodIcon"><img src="https://i.ibb.co/rGLy0kDh/494249aec377.jpg" alt="GPay" loading="lazy"></div>
+      <div class="methodInfo"><div class="methodName">Google Pay</div><div class="methodSub">UPI transfer</div></div>
+      <div class="arrow">→</div>
+    </button>
+    <button class="method" onclick="openQR('Other UPI')">
+      <div class="methodIcon"><img src="https://i.ibb.co/s9NnF55S/608794660ae4.jpg" alt="UPI" loading="lazy"></div>
+      <div class="methodInfo"><div class="methodName">Other UPI Apps</div><div class="methodSub">All UPI apps</div></div>
+      <div class="arrow">→</div>
+    </button>
+    <button class="method" onclick="openQR('Binance')">
+      <div class="methodIcon"><img src="https://i.ibb.co/qLySq4gK/7a44ff00e5d2.jpg" alt="Binance" loading="lazy"></div>
+      <div class="methodInfo"><div class="methodName">Binance</div><div class="methodSub">Crypto payment</div></div>
+      <div class="arrow">→</div>
+    </button>
+  </div>
+</section>
+
+<section id="qrScreen" class="screen hidden">
+  <div class="secureHead">
+    <div><span class="vault">Vault</span><span class="securePill">SECURE</span></div>
+    <span class="encrypted">LIVE</span>
+  </div>
+  <div class="qrPage">
+    <div class="timer" id="timer">02:00</div>
+    <div class="qrBox" id="qrBox">
+      <div id="qrcode"></div>
+      <div class="qr-loading-overlay" id="qrLoading">
+        <div class="qr-spinner"></div>
+        <div class="qr-txt">Generating Secure QR...</div>
+      </div>
+    </div>
+    <div class="qrLabel" id="qrLabel">
+      Scan to pay • <span id="qrMethodLabel">UPI</span><br>
+      <small id="qrDetailLabel">paytm.s4vfl6d@pty • ₹149</small>
+    </div>
+    <button class="download-qr" onclick="downloadQR()"><i class="fas fa-download"></i> Download QR</button>
+    <button class="verify" id="verifyBtn" onclick="handleVerify()">
+      <span class="btn-text">Verify Payment</span>
+      <span class="spinner"></span>
+    </button>
+    <button class="cancel" onclick="goHome()">Cancel</button>
+    <div class="upload-section">
+      <label for="screenshotInput"><i class="fas fa-camera"></i><span>Upload Payment Screenshot</span></label>
+      <input type="file" id="screenshotInput" accept="image/*" onchange="handleScreenshot(event)">
+      <div class="preview" id="screenshotPreview">
+        <img id="screenshotImage" src="" alt="">
+        <div class="file-name" id="screenshotName"></div>
+      </div>
+    </div>
+    <div class="infoBox">
+      <h3>UPI Auto-Payment Flow:</h3>
+      <p>1. Scan the QR code using any UPI App.<br>2. Complete the payment of ₹<span id="flowAmount">149</span>.<br>3. Tap the Verify button.</p>
+    </div>
+  </div>
+</section>
+
+<section id="successScreen" class="screen hidden">
+  <div class="success-wrap">
+    <div class="success-circle"><svg viewBox="0 0 60 60"><path d="M15 30 L26 41 L45 20"></path></svg></div>
+    <h2>Payment Successful!</h2>
+    <p>Your card is ready to use</p>
+    <div class="order-box">
+      <div class="order-row"><span class="lbl">Order ID</span><span class="val" id="orderId">VX-2024-84521</span></div>
+      <div class="order-row"><span class="lbl">Amount Paid</span><span class="val green" id="paidAmount">₹149</span></div>
+      <div class="order-row"><span class="lbl">Method</span><span class="val" id="paidMethod">Paytm UPI</span></div>
+      <div class="order-row"><span class="lbl">Status</span><span class="val green">● COMPLETED</span></div>
+      <div class="reveal-card">
+        <div class="rc-num" id="revealNumber">5224 12** **** 5262</div>
+        <div class="rc-row"><span>EXPIRY</span><b>08/29</b></div>
+        <div class="rc-row"><span>CVV</span><b id="revealCvv">***</b></div>
+        <div class="rc-row"><span>HOLDER</span><b>CARD VAULT USER</b></div>
+      </div>
+    </div>
+    <div class="success-btns">
+      <button class="btn-secondary" onclick="downloadReceipt()"><i class="fas fa-download"></i> Receipt</button>
+      <button class="btn-primary" onclick="goHome()"><i class="fas fa-home"></i> Continue</button>
+    </div>
+  </div>
+</section>
+
+<div id="errorBox" class="error hidden">
+  <b>ⓘ Payment not received yet.</b>
+  <p>Please try again.</p>
+</div>
+
+</div>
+
+<!-- TERMINAL IDENTITY MODAL -->
+<div class="identity-screen" id="identityScreen">
+  <div class="identity-card">
+    <button class="identity-close" onclick="closeIdentity()"><i class="fas fa-times"></i></button>
+    <div class="identity-avatar"><i class="fas fa-user"></i></div>
+    <div class="identity-title" id="identityTitle">TERMINAL IDENTITY</div>
+    <div class="identity-sub" id="identitySub">UID-902851</div>
+
+    <div id="identityFormView">
+      <label class="id-label">USER FULL NAME</label>
+      <input type="text" class="id-input" id="idName" placeholder="Enter full name...">
+
+      <label class="id-label">SELECT COUNTRY</label>
+      <select class="id-select" id="idCountry">
+        <option value="">🔍 Search country...</option>
+        <option value="India">🇮🇳 India</option>
+        <option value="USA">🇺🇸 United States</option>
+        <option value="UK">🇬🇧 United Kingdom</option>
+        <option value="UAE">🇦🇪 UAE</option>
+        <option value="Canada">🇨🇦 Canada</option>
+        <option value="Australia">🇦🇺 Australia</option>
+        <option value="Germany">🇩🇪 Germany</option>
+        <option value="France">🇫🇷 France</option>
+        <option value="Japan">🇯🇵 Japan</option>
+        <option value="Brazil">🇧🇷 Brazil</option>
+        <option value="Russia">🇷🇺 Russia</option>
+        <option value="Pakistan">🇵🇰 Pakistan</option>
+        <option value="Bangladesh">🇧🇩 Bangladesh</option>
+        <option value="Nepal">🇳🇵 Nepal</option>
+        <option value="Sri Lanka">🇱🇰 Sri Lanka</option>
+      </select>
+
+      <label class="id-label">MOBILE NUMBER</label>
+      <input type="tel" class="id-input" id="idPhone" placeholder="Enter phone number...">
+
+      <button class="id-btn" onclick="verifyIdentity()">VERIFY &amp; SYNC ACCOUNT</button>
+    </div>
+
+    <div id="identityVerifiedView" class="hidden">
+      <div class="verified-banner">
+        <i class="fas fa-check-circle"></i>
+        <span>VERIFIED TRADING PROFILE</span>
+      </div>
+      <div class="profile-info">
+        <div class="profile-row">
+          <span class="p-label">CLIENT:</span>
+          <span class="p-value" id="vClient">—</span>
+        </div>
+        <div class="profile-row">
+          <span class="p-label">COUNTRY:</span>
+          <span class="p-value" id="vCountry">—</span>
+        </div>
+        <div class="profile-row">
+          <span class="p-label">SECURE COMMS:</span>
+          <span class="p-value gold" id="vPhone">—</span>
+        </div>
+        <div class="profile-row">
+          <span class="p-label">STATUS:</span>
+          <span class="p-value green">ACTIVE SYNC</span>
+        </div>
+      </div>
+      <button class="terminate-btn" onclick="terminateIdentity()">TERMINATE &amp; RESET DATA</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-screen" id="adminScreen">
+  <div class="admin-card">
+    <button class="identity-close" onclick="closeAdmin()"><i class="fas fa-times"></i></button>
+    <div class="identity-avatar"><i class="fas fa-lock"></i></div>
+    <div class="identity-title">🔐 ADMIN LOGIN</div>
+    <div class="identity-sub">Enter password to continue</div>
+
+    <div id="adminLoginView">
+      <label class="id-label">ADMIN PASSWORD</label>
+      <input type="password" class="id-input" id="adminPass" placeholder="Enter admin password..." autocomplete="off">
+      <button class="id-btn" onclick="adminLogin()">🔓 LOGIN</button>
+      <div class="admin-note">🔒 Only authorized access</div>
+    </div>
+
+    <div id="adminPanelView" class="hidden">
+      <div class="verified-banner" style="margin-bottom:14px">
+        <i class="fas fa-unlock"></i>
+        <span>ACCESS GRANTED</span>
+      </div>
+
+      <div class="admin-section-title"><i class="fas fa-wallet"></i> Payment Settings</div>
+
+      <label class="id-label">UPI ID</label>
+      <input type="text" class="id-input" id="adminUpi" placeholder="example@upi">
+
+      <label class="id-label">RECEIVER NAME</label>
+      <input type="text" class="id-input" id="adminName" placeholder="Receiver">
+
+      <label class="id-label">BINANCE QR IMAGE URL</label>
+      <input type="text" class="id-input" id="adminBinance" placeholder="https://...">
+
+      <label class="id-label">NEW PASSWORD (optional)</label>
+      <input type="text" class="id-input" id="adminNewPass" placeholder="Leave empty to keep same">
+
+      <button class="id-btn" onclick="saveAdminSettings()">💾 SAVE SETTINGS</button>
+
+      <div class="admin-section">
+        <div class="admin-section-title"><i class="fas fa-boxes-stacked"></i> Stock Manager</div>
+        <div class="stock-list" id="stockList"></div>
+        <button class="stock-save-btn" onclick="saveStock()">💾 SAVE STOCK</button>
+        <button class="stock-reset-btn" onclick="resetStock()">↺ RESET STOCK</button>
+        <div class="admin-note">LIVE = Buyable · SOLD = Hidden buying</div>
+      </div>
+
+      <div class="admin-section">
+        <button class="terminate-btn" onclick="resetAdminSettings()" style="margin-top:8px">RESET ALL SETTINGS TO DEFAULT</button>
+        <div class="admin-note">Settings saved in this browser only</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="refer-screen" id="referScreen">
+  <div class="refer-card">
+    <div class="refer-icon">🎁</div>
+    <h2>Refer &amp; Earn</h2>
+    <p>Invite your friends and earn <b style="color:var(--gold)">₹50</b> for every successful signup!</p>
+    <div class="refer-code-box">
+      <small>Your Referral Code</small>
+      <div class="code" id="referCode">VX902851</div>
+    </div>
+    <div class="refer-stats">
+      <div class="refer-stat"><div class="num">12</div><div class="lbl">Referred</div></div>
+      <div class="refer-stat"><div class="num">₹600</div><div class="lbl">Earned</div></div>
+      <div class="refer-stat"><div class="num">₹250</div><div class="lbl">Pending</div></div>
+    </div>
+    <div class="refer-btns">
+      <button class="refer-btn whatsapp" onclick="shareWhatsApp()"><i class="fab fa-whatsapp"></i> Share on WhatsApp</button>
+      <button class="refer-btn copy" onclick="copyReferCode()"><i class="fas fa-copy"></i> Copy Code</button>
+      <button class="refer-btn close" onclick="closeRefer()"><i class="fas fa-times"></i> Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== GLOBAL CONFIG ===== */
+var FIXED_UPI='paytm.s4vfl6d@pty';
+var RECEIVER_NAME='Receiver';
+var BINANCE_QR='https://i.ibb.co/YTbRVhQK/5bf209d2805a.jpg';
+var ADMIN_PASSWORD='@ArpitxAuraDarkWeb';
+
+var identityVerified=false;
+var savedIdentity=null;
+
+/* ===== LOAD ADMIN SETTINGS ===== */
+function loadAdminSettings(){
+  try{
+    var saved=localStorage.getItem('vaultAdminSettings');
+    if(saved){
+      var s=JSON.parse(saved);
+      if(s.upi) FIXED_UPI=s.upi;
+      if(s.name) RECEIVER_NAME=s.name;
+      if(s.binance) BINANCE_QR=s.binance;
+      if(s.password) ADMIN_PASSWORD=s.password;
+    }
+  }catch(e){}
+}
+
+/* ===== LOAD STOCK OVERRIDES ===== */
+function loadStockOverrides(){
+  try{
+    var saved=localStorage.getItem('vaultStockOverrides');
+    if(!saved) return;
+    var o=JSON.parse(saved);
+    cardData.forEach(function(c){
+      if(o[c.id]){
+        if(typeof o[c.id].sold==='boolean') c.sold=o[c.id].sold;
+        if(o[c.id].nodes) c.nodes=o[c.id].nodes;
+      }
+    });
+  }catch(e){}
+}
+
+function showNotification(text,icon){
+  icon=icon||'fa-bell';
+  var n=document.getElementById('notification');
+  if(!n) return;
+  document.getElementById('notifText').textContent=text;
+  n.querySelector('i').className='fas '+icon;
+  n.classList.add('show');
+  clearTimeout(n._t); n._t=setTimeout(function(){n.classList.remove('show');},2500);
+}
+
+function enterApp(){
+  document.getElementById('appWrapper').classList.remove('hidden');
+  var names=['Rahul','Priya','Aman','Sneha','Vikram','Arjun','Neha','Rohit'];
+  var randomName=names[Math.floor(Math.random()*names.length)];
+  var initials=randomName.substring(0,2).toUpperCase();
+  document.getElementById('profileAvatar').textContent=initials[0]||'V';
+  document.getElementById('userInitial').textContent=initials;
+  var uid='UID-'+Math.floor(100000+Math.random()*900000);
+  document.getElementById('displayUser').textContent=uid;
+  document.getElementById('identitySub').textContent=uid;
+  document.getElementById('referCode').textContent='VX'+uid.split('-')[1];
+  setTimeout(function(){showNotification('👋 Welcome to Card Vault!','fa-hand-wave');},600);
+  renderCards('all','');
+  renderTrending();
+}
+
+function toggleTheme(){
+  var btn=document.querySelector('.theme-toggle i');
+  if(document.body.classList.contains('light')){
+    document.body.classList.remove('light');
+    btn.className='fas fa-moon';
+    showNotification('🌙 Dark mode','fa-moon');
+  }else{
+    document.body.classList.add('light');
+    btn.className='fas fa-sun';
+    showNotification('☀️ Light mode','fa-sun');
+  }
+}
+
+/* ===== IDENTITY MODAL ===== */
+function openIdentity(){
+  document.getElementById('identityScreen').classList.add('show');
+  document.getElementById('identitySub').textContent=document.getElementById('displayUser').textContent;
+  if(identityVerified){
+    document.getElementById('identityFormView').classList.add('hidden');
+    document.getElementById('identityVerifiedView').classList.remove('hidden');
+  }else{
+    document.getElementById('identityFormView').classList.remove('hidden');
+    document.getElementById('identityVerifiedView').classList.add('hidden');
+  }
+}
+function closeIdentity(){
+  document.getElementById('identityScreen').classList.remove('show');
+}
+function verifyIdentity(){
+  var name=document.getElementById('idName').value.trim();
+  var country=document.getElementById('idCountry').value;
+  var phone=document.getElementById('idPhone').value.trim();
+
+  if(!name){showNotification('⚠️ Enter full name','fa-exclamation-triangle');return;}
+  if(!country){showNotification('⚠️ Select country','fa-exclamation-triangle');return;}
+  if(!phone || phone.length<6){showNotification('⚠️ Enter valid phone','fa-exclamation-triangle');return;}
+
+  var masked=phone.substring(0,4)+'XXXX'+phone.substring(phone.length-2);
+  savedIdentity={name:name,country:country,phone:phone,masked:masked};
+  identityVerified=true;
+
+  document.getElementById('vClient').textContent='UNABN  TELEGRAM  '+name.split(' ')[0];
+  document.getElementById('vCountry').textContent=country;
+  document.getElementById('vPhone').textContent=masked;
+
+  document.getElementById('identityFormView').classList.add('hidden');
+  document.getElementById('identityVerifiedView').classList.remove('hidden');
+
+  var badge=document.querySelector('.unverified');
+  if(badge){badge.textContent='VERIFIED SYNC';badge.style.color='#22c55e';}
+  var sec=document.querySelector('.secure');
+  if(sec){sec.textContent='Verified Account';}
+
+  showNotification('✅ Account Verified & Synced','fa-check-circle');
+}
+
+function terminateIdentity(){
+  identityVerified=false;
+  savedIdentity=null;
+  document.getElementById('idName').value='';
+  document.getElementById('idCountry').value='';
+  document.getElementById('idPhone').value='';
+  document.getElementById('identityFormView').classList.remove('hidden');
+  document.getElementById('identityVerifiedView').classList.add('hidden');
+
+  var badge=document.querySelector('.unverified');
+  if(badge){badge.textContent='UNVERIFIED REGISTRY';badge.style.color='';}
+  var sec=document.querySelector('.secure');
+  if(sec){sec.textContent='Secure Account';}
+
+  showNotification('🗑️ Data terminated','fa-trash');
+  closeIdentity();
+}
+
+/* ===== ADMIN PANEL ===== */
+function openAdmin(){
+  document.getElementById('adminScreen').classList.add('show');
+  document.getElementById('adminLoginView').classList.remove('hidden');
+  document.getElementById('adminPanelView').classList.add('hidden');
+  document.getElementById('adminPass').value='';
+  setTimeout(function(){
+    var p=document.getElementById('adminPass');
+    if(p) p.focus();
+  },300);
+}
+function closeAdmin(){
+  document.getElementById('adminScreen').classList.remove('show');
+}
+function adminLogin(){
+  var pass=document.getElementById('adminPass').value;
+  if(pass===ADMIN_PASSWORD){
+    document.getElementById('adminLoginView').classList.add('hidden');
+    document.getElementById('adminPanelView').classList.remove('hidden');
+    document.getElementById('adminUpi').value=FIXED_UPI;
+    document.getElementById('adminName').value=RECEIVER_NAME;
+    document.getElementById('adminBinance').value=BINANCE_QR;
+    document.getElementById('adminNewPass').value='';
+    renderStockList();
+    showNotification('🔓 Admin unlocked','fa-unlock');
+  }else{
+    showNotification('❌ Wrong password','fa-times-circle');
+    if(navigator.vibrate) navigator.vibrate([100,50,100]);
+  }
+}
+function saveAdminSettings(){
+  var upi=document.getElementById('adminUpi').value.trim();
+  var name=document.getElementById('adminName').value.trim();
+  var binance=document.getElementById('adminBinance').value.trim();
+  var newPass=document.getElementById('adminNewPass').value.trim();
+
+  if(!upi){showNotification('⚠️ UPI ID required','fa-exclamation-triangle');return;}
+  if(!binance){showNotification('⚠️ Binance QR URL required','fa-exclamation-triangle');return;}
+
+  FIXED_UPI=upi;
+  RECEIVER_NAME=name||'Receiver';
+  BINANCE_QR=binance;
+  if(newPass) ADMIN_PASSWORD=newPass;
+
+  localStorage.setItem('vaultAdminSettings',JSON.stringify({
+    upi:FIXED_UPI,name:RECEIVER_NAME,binance:BINANCE_QR,password:ADMIN_PASSWORD
+  }));
+
+  showNotification('✅ Payment settings saved!','fa-check-circle');
+}
+function resetAdminSettings(){
+  if(!confirm('Reset ALL settings and stock to default?')) return;
+  localStorage.removeItem('vaultAdminSettings');
+  localStorage.removeItem('vaultStockOverrides');
+  FIXED_UPI='paytm.s4vfl6d@pty';
+  RECEIVER_NAME='Receiver';
+  BINANCE_QR='https://i.ibb.co/YTbRVhQK/5bf209d2805a.jpg';
+  ADMIN_PASSWORD='@ArpitxAuraDarkWeb';
+  showNotification('🔄 Reset done','fa-undo');
+  setTimeout(function(){location.reload();},600);
+}
+
+/* ===== STOCK MANAGER ===== */
+function parseNodes(str){
+  var m=String(str).match(/(\d+)/);
+  return m?parseInt(m[1]):0;
+}
+function formatNodes(n){return n+' NODES';}
+
+function renderStockList(){
+  var el=document.getElementById('stockList');
+  if(!el) return;
+  el.innerHTML='';
+  cardData.forEach(function(c){
+    var idx=c.id;
+    var nc=parseNodes(c.nodes);
+    var row=document.createElement('div');
+    row.className='stock-row'+(c.sold?' is-sold':'');
+    var badge = c.section==='trending' ? '🔥 ' : '';
+    row.innerHTML =
+      '<div class="stock-info">'+
+        '<div class="stock-brand">'+badge+c.brand+' · '+c.bank+'</div>'+
+        '<div class="stock-sub">₹'+c.price+' · '+c.limit+' · '+nc+' nodes</div>'+
+      '</div>'+
+      '<div class="stock-controls">'+
+        '<button class="stock-sold-btn '+(c.sold?'sold':'live')+'" onclick="toggleSold('+idx+')">'+
+          (c.sold?'SOLD':'LIVE')+
+        '</button>'+
+        '<div class="stock-nodes">'+
+          '<button class="node-btn" onclick="changeNodes('+idx+',-1)">−</button>'+
+          '<span class="node-val">'+nc+'</span>'+
+          '<button class="node-btn" onclick="changeNodes('+idx+',1)">+</button>'+
+        '</div>'+
+      '</div>';
+    el.appendChild(row);
+  });
+}
+
+function toggleSold(id){
+  cardData[id].sold = !cardData[id].sold;
+  renderStockList();
+  refreshAll();
+}
+
+function changeNodes(id, delta){
+  var current = parseNodes(cardData[id].nodes);
+  var next = Math.max(0, Math.min(999, current + delta));
+  cardData[id].nodes = formatNodes(next);
+  renderStockList();
+  refreshAll();
+}
+
+function saveStock(){
+  var overrides={};
+  cardData.forEach(function(c){
+    overrides[c.id]={sold:c.sold,nodes:c.nodes};
+  });
+  localStorage.setItem('vaultStockOverrides',JSON.stringify(overrides));
+  showNotification('✅ Stock saved!','fa-check-circle');
+}
+
+function resetStock(){
+  if(!confirm('Reset all stock changes to default?')) return;
+  localStorage.removeItem('vaultStockOverrides');
+  showNotification('↺ Stock reset','fa-undo');
+  setTimeout(function(){location.reload();},500);
+}
+
+/* ===== CARD FLIP ===== */
+function toggleFlip(idx,event){
+  if(event) event.stopPropagation();
+  var card=document.getElementById('card-'+idx);
+  if(card){card.classList.toggle('flipped');cardFlipStates[idx]=card.classList.contains('flipped');}
+}
+function flipBack(idx){
+  var card=document.getElementById('card-'+idx);
+  if(card){card.classList.remove('flipped');cardFlipStates[idx]=false;}
+}
+function openPanel(idx){
+  var card=document.getElementById('card-'+idx);
+  if(card){card.classList.add('flipped');cardFlipStates[idx]=true;}
+}
+
+/* ===== CARD DATA ===== */
+var cardData = [
+  { id:0, section:"home", brand:"▣ VISA", bank:"SBI GOLD", number:["522412","****","****","5262"], limit:"₹5,000", nodes:"7 NODES", width:"72%", price:149, category:"visa", sold:false, wishlist:false, isNew:true, viewing:12 },
+  { id:1, section:"home", brand:"▣ VISA", bank:"ICICI PLATINUM", number:["371445","****","****","3705"], limit:"₹8,000", nodes:"8 NODES", width:"68%", price:249, category:"visa", sold:false, wishlist:false, isNew:false, viewing:7 },
+  { id:2, section:"home", brand:"▣ VISA", bank:"HDFC SIGNATURE", number:["481623","****","****","2048"], limit:"₹15,000", nodes:"10 NODES", width:"82%", price:499, category:"visa", sold:false, wishlist:false, isNew:true, viewing:19 },
+  { id:3, section:"home", brand:"▣ VISA", bank:"AXIS INFINITE", number:["491278","****","****","8765"], limit:"₹40,000", nodes:"12 NODES", width:"93%", price:999, category:"visa", sold:false, wishlist:false, isNew:false, viewing:11 },
+  { id:4, section:"home", brand:"▣ VISA", bank:"KOTAK BLACK", number:["453291","****","****","3109"], limit:"₹1,00,000", nodes:"15 NODES", width:"98%", price:1999, category:"visa", sold:false, wishlist:false, isNew:false, viewing:23 },
+  { id:5, section:"home", brand:"▣ MASTER", bank:"HDFC PREMIUM", number:["453256","****","****","2995"], limit:"₹6,000", nodes:"6 NODES", width:"55%", price:165, category:"master", sold:false, wishlist:false, isNew:false, viewing:5 },
+  { id:6, section:"home", brand:"▣ MASTER", bank:"ICICI TITANIUM", number:["532178","****","****","7764"], limit:"₹10,000", nodes:"9 NODES", width:"74%", price:299, category:"master", sold:false, wishlist:false, isNew:true, viewing:14 },
+  { id:7, section:"home", brand:"▣ MASTER", bank:"SBI WORLD", number:["541290","****","****","3321"], limit:"₹20,000", nodes:"11 NODES", width:"88%", price:599, category:"master", sold:false, wishlist:false, isNew:false, viewing:9 },
+  { id:8, section:"home", brand:"▣ MASTER", bank:"AXIS ELITE", number:["551334","****","****","4456"], limit:"₹60,000", nodes:"13 NODES", width:"96%", price:1299, category:"master", sold:false, wishlist:false, isNew:false, viewing:8 },
+  { id:9, section:"home", brand:"▣ MASTER", bank:"KOTAK BLACK", number:["561478","****","****","9987"], limit:"₹1,00,000", nodes:"18 NODES", width:"99%", price:1999, category:"master", sold:false, wishlist:false, isNew:false, viewing:16 },
+  { id:10, section:"home", brand:"▣ RUPAY", bank:"AXIS BURGUNDY", number:["453256","****","****","5920"], limit:"₹6,500", nodes:"9 NODES", width:"86%", price:175, category:"rupay", sold:false, wishlist:false, isNew:false, viewing:11 },
+  { id:11, section:"home", brand:"▣ RUPAY", bank:"SBI SELECT", number:["624178","****","****","8316"], limit:"₹8,500", nodes:"11 NODES", width:"91%", price:295, category:"rupay", sold:false, wishlist:false, isNew:true, viewing:22 },
+  { id:12, section:"home", brand:"▣ RUPAY", bank:"ICICI PLATINUM", number:["652134","****","****","4421"], limit:"₹13,500", nodes:"12 NODES", width:"95%", price:495, category:"rupay", sold:false, wishlist:false, isNew:false, viewing:14 },
+  { id:13, section:"home", brand:"▣ RUPAY", bank:"HDFC GOLD", number:["672145","****","****","5532"], limit:"₹40,000", nodes:"14 NODES", width:"97%", price:999, category:"rupay", sold:false, wishlist:false, isNew:false, viewing:13 },
+  { id:14, section:"home", brand:"▣ RUPAY", bank:"AXIS DIAMOND", number:["682167","****","****","6643"], limit:"₹1,00,000", nodes:"16 NODES", width:"99%", price:1999, category:"rupay", sold:false, wishlist:false, isNew:false, viewing:9 },
+  { id:15, section:"home", brand:"▣ AMEX", bank:"HDFC GOLD", number:["378234","****","****","3105"], limit:"₹6,500", nodes:"8 NODES", width:"70%", price:199, category:"amex", sold:false, wishlist:false, isNew:true, viewing:6 },
+  { id:16, section:"home", brand:"▣ AMEX", bank:"ICICI PLATINUM", number:["379256","****","****","4216"], limit:"₹15,000", nodes:"10 NODES", width:"85%", price:499, category:"amex", sold:false, wishlist:false, isNew:false, viewing:15 },
+  { id:17, section:"home", brand:"▣ AMEX", bank:"AXIS CENTURION", number:["377178","****","****","5327"], limit:"₹70,000", nodes:"14 NODES", width:"98%", price:1499, category:"amex", sold:false, wishlist:false, isNew:false, viewing:17 },
+  { id:18, section:"home", brand:"▣ AMEX", bank:"SBI RESERVE", number:["375134","****","****","6438"], limit:"₹1,00,000", nodes:"20 NODES", width:"100%", price:1999, category:"amex", sold:false, wishlist:false, isNew:false, viewing:27 },
+  { id:19, section:"home", brand:"▣ DINERS", bank:"HDFC CLUB", number:["301245","****","****","2105"], limit:"₹5,000", nodes:"6 NODES", width:"65%", price:149, category:"diners", sold:false, wishlist:false, isNew:false, viewing:4 },
+  { id:20, section:"home", brand:"▣ DINERS", bank:"ICICI PREMIUM", number:["302356","****","****","3216"], limit:"₹10,000", nodes:"9 NODES", width:"78%", price:299, category:"diners", sold:false, wishlist:false, isNew:true, viewing:12 },
+  { id:21, section:"home", brand:"▣ DINERS", bank:"AXIS ELITE", number:["303467","****","****","4327"], limit:"₹20,000", nodes:"12 NODES", width:"92%", price:599, category:"diners", sold:false, wishlist:false, isNew:false, viewing:16 },
+  { id:22, section:"home", brand:"▣ DINERS", bank:"SBI BLACK", number:["304578","****","****","5438"], limit:"₹70,000", nodes:"15 NODES", width:"99%", price:1499, category:"diners", sold:false, wishlist:false, isNew:false, viewing:18 },
+  { id:23, section:"home", brand:"▣ DINERS", bank:"KOTAK ROYALE", number:["305689","****","****","6549"], limit:"₹1,00,000", nodes:"19 NODES", width:"100%", price:1999, category:"diners", sold:false, wishlist:false, isNew:false, viewing:21 },
+  { id:24, section:"trending", brand:"▣ VISA", bank:"SBI GOLD", number:["522412","****","****","5262"], limit:"₹5,000", nodes:"7 NODES", width:"72%", price:149, category:"visa", sold:false, wishlist:false, isNew:true, viewing:31 },
+  { id:25, section:"trending", brand:"▣ MASTER", bank:"ICICI TITANIUM", number:["532178","****","****","7764"], limit:"₹8,000", nodes:"9 NODES", width:"74%", price:249, category:"master", sold:false, wishlist:false, isNew:false, viewing:18 },
+  { id:26, section:"trending", brand:"▣ RUPAY", bank:"HDFC GOLD", number:["672145","****","****","5532"], limit:"₹15,000", nodes:"14 NODES", width:"97%", price:499, category:"rupay", sold:false, wishlist:false, isNew:true, viewing:26 },
+  { id:27, section:"trending", brand:"▣ AMEX", bank:"AXIS CENTURION", number:["377178","****","****","5327"], limit:"₹40,000", nodes:"14 NODES", width:"98%", price:999, category:"amex", sold:false, wishlist:false, isNew:false, viewing:42 },
+  { id:28, section:"trending", brand:"▣ VISA", bank:"HDFC SIGNATURE", number:["481623","****","****","2048"], limit:"₹10,000", nodes:"10 NODES", width:"82%", price:299, category:"visa", sold:false, wishlist:false, isNew:false, viewing:23 },
+  { id:29, section:"trending", brand:"▣ DINERS", bank:"SBI BLACK", number:["304578","****","****","5438"], limit:"₹20,000", nodes:"15 NODES", width:"99%", price:599, category:"diners", sold:false, wishlist:false, isNew:false, viewing:35 },
+  { id:30, section:"trending", brand:"▣ MASTER", bank:"AXIS ELITE", number:["551334","****","****","4456"], limit:"₹13,500", nodes:"13 NODES", width:"96%", price:495, category:"master", sold:false, wishlist:false, isNew:false, viewing:20 },
+  { id:31, section:"trending", brand:"▣ RUPAY", bank:"AXIS DIAMOND", number:["682167","****","****","6643"], limit:"₹40,000", nodes:"16 NODES", width:"99%", price:999, category:"rupay", sold:false, wishlist:false, isNew:true, viewing:29 },
+  { id:32, section:"trending", brand:"▣ VISA", bank:"KOTAK BLACK", number:["453291","****","****","3109"], limit:"₹6,500", nodes:"15 NODES", width:"98%", price:199, category:"visa", sold:false, wishlist:false, isNew:false, viewing:15 }
+];
+
+function getUsdt(price){return (price/90).toFixed(2)}
+
+var currentFilter='all', currentMethod='UPI';
+var wishlistItems=[], cardFlipStates={}, currentCardPrice=149, currentOrderId='';
+var cardsContainer=document.getElementById("cards");
+var trendingContainer=document.getElementById("trendingCards");
+
+var audioCtx=null;
+function clickFeedback(){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value=800; o.type='sine';
+    g.gain.setValueAtTime(.03,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.05);
+    o.start(); o.stop(audioCtx.currentTime+.05);
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate(10);
+}
+document.addEventListener('click',clickFeedback,true);
+
+function buildCards(container,list,emptyMsg){
+  if(!container) return;
+  if(list.length===0){
+    container.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-dim);font-weight:800;font-size:14px">'+emptyMsg+'</div>';
+    return;
+  }
+  container.innerHTML="";
+  list.forEach(function(c){
+    var idx=cardData.indexOf(c), isFlipped=cardFlipStates[idx]||false;
+    var card=document.createElement('div');card.className='card';card.id='card-'+idx;
+    if(isFlipped) card.classList.add('flipped');
+    var soldBadge=c.sold?'<div class="sold-badge">SOLD OUT</div>':'';
+    var newBadge=(c.isNew&&!c.sold)?'<div class="new-badge">NEW</div>':'';
+    var viewingBadge=(!c.sold&&c.viewing>0)?'<div class="viewing-badge">🔥 '+c.viewing+' viewing</div>':'';
+    var wishIcon=c.wishlist?'fas fa-heart':'far fa-heart';
+    var wishActive=c.wishlist?'active':'';
+    card.innerHTML=
+      '<div class="card-inner">'+
+        '<div class="card-front">'+
+          soldBadge+newBadge+viewingBadge+
+          '<div class="card-body" onclick="openPanel('+idx+')">'+
+            '<div class="cardTop"><div class="brand">'+c.brand+'</div><div class="chip"></div></div>'+
+            '<div class="bank"><strong>'+c.bank+'</strong></div>'+
+            '<div class="cardNumber">'+
+              '<span>'+c.number[0]+'</span><span class="mask">'+c.number[1]+'</span>'+
+              '<span class="mask">'+c.number[2]+'</span><span>'+c.number[3]+'</span>'+
+            '</div>'+
+            '<div class="info">'+
+              '<div class="info-group">'+
+                '<div><div class="label">VALID THRU</div><div class="value">08/29</div></div>'+
+                '<div><div class="label">CVV</div><div class="value">***</div></div>'+
+              '</div>'+
+              '<div><div class="label">AVAILABLE LIMIT</div><div class="value limit">'+c.limit+'</div></div>'+
+            '</div>'+
+            '<div class="net"><span>NETWORK</span><span>'+c.nodes+'</span></div>'+
+            '<div class="progress"><i style="width:'+c.width+'"></i></div>'+
+          '</div>'+
+          '<div class="card-actions">'+
+            '<button class="wishlist-btn '+wishActive+'" onclick="toggleWishlist('+idx+',event)"><i class="'+wishIcon+'"></i></button>'+
+            '<button class="share-btn" onclick="shareCard('+idx+',event)"><i class="fas fa-share-alt"></i></button>'+
+            '<button class="flip-btn" onclick="toggleFlip('+idx+',event)"><i class="fas fa-sync-alt"></i> FLIP</button>'+
+          '</div>'+
+          '<button class="buy '+(c.sold?'sold-out':'')+'" onclick="'+(c.sold?'':('startCheckout('+idx+')'))+'" '+(c.sold?'disabled':'')+'>'+
+            (c.sold?'SOLD OUT':'BUY SECURELY')+' <span>₹'+c.price+'</span>'+
+          '</button>'+
+          '<div class="feedback" onclick="openPanel('+idx+')">VIEW NODE FEEDBACK</div>'+
+          '<div class="flip-hint">↻ Flip for details</div>'+
+        '</div>'+
+        '<div class="card-back">'+
+          '<div class="back-title">✦ CARD DETAILS</div>'+
+          '<div class="detail-row"><span class="label">Brand</span><span class="value">'+c.brand+'</span></div>'+
+          '<div class="detail-row"><span class="label">Bank</span><span class="value">'+c.bank+'</span></div>'+
+          '<div class="detail-row"><span class="label">Number</span><span class="value">'+c.number.join(' ')+'</span></div>'+
+          '<div class="detail-row"><span class="label">Limit</span><span class="value">'+c.limit+'</span></div>'+
+          '<div class="detail-row"><span class="label">Nodes</span><span class="value">'+c.nodes+'</span></div>'+
+          '<div class="detail-row"><span class="label">Price</span><span class="value" style="color:var(--gold);font-size:13px">₹'+c.price+'</span></div>'+
+          '<div class="detail-row"><span class="label">USDT</span><span class="value" style="color:var(--gold)">'+getUsdt(c.price)+' USDT</span></div>'+
+          '<button class="back-buy-btn '+(c.sold?'sold-out':'')+'" onclick="'+(c.sold?'':('startCheckout('+idx+')'))+'" '+(c.sold?'disabled':'')+'>'+
+            (c.sold?'SOLD OUT':'BUY NOW - ₹'+c.price)+
+          '</button>'+
+          '<button class="back-close-btn" onclick="flipBack('+idx+')">✕ CLOSE</button>'+
+        '</div>'+
+      '</div>';
+    container.appendChild(card);
+  });
+}
+
+function renderCards(filter,search){
+  filter=filter||'all'; search=search||'';
+  if(!cardsContainer) return;
+  var list=cardData.filter(function(c){
+    if(c.section==='trending') return false;
+    var mc=filter==='all'||c.category===filter;
+    var ms=c.bank.toLowerCase().indexOf(search.toLowerCase())>-1||c.brand.toLowerCase().indexOf(search.toLowerCase())>-1;
+    return mc&&ms;
+  });
+  buildCards(cardsContainer,list,'No cards found');
+}
+
+function renderTrending(){
+  var list=cardData.filter(function(c){return c.section==='trending';});
+  buildCards(trendingContainer,list,'No trending cards');
+}
+
+function refreshAll(){
+  applyFilters();
+  renderTrending();
+}
+
+function filterCards(type,btn){
+  currentFilter=type;
+  document.querySelectorAll('.filter').forEach(function(f){f.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  applyFilters();
+}
+function applyFilters(){
+  var el=document.getElementById('searchInput');
+  var s=el?el.value:'';
+  renderCards(currentFilter,s);
+}
+
+function toggleWishlist(idx,e){
+  if(e) e.stopPropagation();
+  var c=cardData[idx];c.wishlist=!c.wishlist;
+  if(c.wishlist){wishlistItems.push(idx);showNotification('❤️ Added to wishlist','fa-heart');fireConfetti();}
+  else{wishlistItems=wishlistItems.filter(function(i){return i!==idx;});showNotification('💔 Removed','fa-heart-broken');}
+  refreshAll();
+}
+
+function shareCard(idx,e){
+  if(e) e.stopPropagation();
+  var c=cardData[idx], text='Check out '+c.brand+' '+c.bank+' - ₹'+c.price;
+  if(navigator.share){navigator.share({title:'Card Vault',text:text,url:window.location.href}).catch(function(){});}
+  else{navigator.clipboard.writeText(text+' '+window.location.href);showNotification('📋 Copied!','fa-copy');}
+}
+
+function toggleHistory(){
+  document.getElementById('historyPanel').classList.toggle('show');
+}
+
+var userCount=138;
+setInterval(function(){
+  var el=document.getElementById('users');
+  if(!el) return;
+  var change=Math.random()>.4?1:-1;
+  userCount+=change;
+  if(userCount<120)userCount=120;
+  if(userCount>215)userCount=215;
+  el.textContent=userCount;
+  el.className='statNum '+(change>0?'flash-green':'flash-red');
+  setTimeout(function(){el.className='statNum';},500);
+},4000);
+
+var liveUsers=[
+  {name:"Rahul",city:"Mumbai",flag:"🇮🇳",card:"RUPAY",amount:215,time:"2 min ago"},
+  {name:"Priya",city:"Delhi",flag:"🇮🇳",card:"VISA",amount:149,time:"5 min ago"},
+  {name:"Aman",city:"Bangalore",flag:"🇮🇳",card:"MASTER",amount:299,time:"8 min ago"},
+  {name:"Sneha",city:"Pune",flag:"🇮🇳",card:"RUPAY",amount:499,time:"12 min ago"},
+  {name:"John",city:"New York",flag:"🇺🇸",card:"AMEX",amount:999,time:"18 min ago"}
+];
+var liveIdx=0;
+setInterval(function(){
+  var liveEl=document.getElementById('liveBar');
+  if(!liveEl||liveEl.classList.contains('hidden')) return;
+  liveIdx=(liveIdx+1)%liveUsers.length;
+  var u=liveUsers[liveIdx];
+  document.getElementById('liveFlag').textContent=u.flag;
+  document.getElementById('liveName').textContent=u.name;
+  document.getElementById('liveCity').textContent=u.city;
+  document.getElementById('liveCardType').textContent=u.card;
+  document.getElementById('liveAmount').textContent=u.amount;
+  document.getElementById('liveTime').textContent=u.time;
+},7000);
+
+setInterval(function(){
+  var s=document.getElementById('sessionId');
+  var ip=document.getElementById('fakeIP');
+  if(s) s.textContent='VX-0x'+Math.floor(Math.random()*16777215).toString(16).toUpperCase().padStart(6,'0');
+  if(ip) ip.textContent='103.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255);
+},2000);
+
+function hideAll(){
+  ['home','trendingScreen','loadingScreen','methodsScreen','qrScreen','successScreen'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.classList.add('hidden');
+  });
+  var lb=document.getElementById('liveBar');
+  if(lb) lb.classList.add('hidden');
+}
+
+function startCheckout(idx){
+  var item=cardData[idx];
+  currentCardPrice=item.price;
+  document.getElementById('payAmount').textContent='₹'+item.price;
+  document.getElementById('usdtAmount').textContent=getUsdt(item.price);
+  document.getElementById('flowAmount').textContent=item.price;
+  hideAll();
+  document.getElementById('loadingScreen').classList.remove('hidden');
+  setTimeout(function(){
+    document.getElementById('loadingScreen').classList.add('hidden');
+    document.getElementById('methodsScreen').classList.remove('hidden');
+    showNotification('🛒 Checkout started','fa-shopping-cart');
+  },1800);
+}
+
+function generateQR(method){
+  method=method||'UPI';
+  var container=document.getElementById('qrcode');
+  var loading=document.getElementById('qrLoading');
+  container.innerHTML='';
+  loading.classList.remove('hide');
+
+  setTimeout(function(){
+    if(method==='Binance'){
+      var img=document.createElement('img');
+      img.src=BINANCE_QR;
+      img.alt='Binance QR';
+      img.style.width='100%';
+      img.style.height='100%';
+      img.style.objectFit='contain';
+      img.style.borderRadius='12px';
+      img.style.display='block';
+      container.appendChild(img);
+      document.getElementById('qrMethodLabel').textContent='Binance Pay';
+      document.getElementById('qrDetailLabel').textContent='Scan Binance QR to pay';
+      loading.classList.add('hide');
+      return;
+    }
+
+    var amountText=document.getElementById('payAmount').textContent;
+    var amount=amountText.replace('₹','').trim();
+    var qrText='upi://pay?pa='+FIXED_UPI+'&pn='+encodeURIComponent(RECEIVER_NAME)+'&am='+amount+'&cu=INR';
+    document.getElementById('qrMethodLabel').textContent=method||'UPI';
+    document.getElementById('qrDetailLabel').textContent=FIXED_UPI+' • ₹'+amount;
+
+    try{
+      if(typeof QRCode!=='undefined'){
+        new QRCode(container,{
+          text:qrText,width:260,height:260,
+          colorDark:"#000000",colorLight:"#ffffff",
+          correctLevel:QRCode.CorrectLevel.H
+        });
+      }
+    }catch(e){console.error(e);}
+    loading.classList.add('hide');
+  },1400);
+}
+
+function openQR(method){
+  currentMethod=method;
+  document.getElementById('methodsScreen').classList.add('hidden');
+  document.getElementById('qrScreen').classList.remove('hidden');
+  generateQR(method);
+  startTimer();
+}
+
+var timerInterval;
+function startTimer(){
+  clearInterval(timerInterval);
+  var seconds=120;
+  var timer=document.getElementById('timer');
+  function update(){
+    var m=Math.floor(seconds/60),s=seconds%60;
+    timer.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    if(seconds<=0)clearInterval(timerInterval);
+    seconds--;
+  }
+  update();timerInterval=setInterval(update,1000);
+}
+
+function handleVerify(){
+  var btn=document.getElementById('verifyBtn');
+  if(btn.disabled) return;
+  btn.disabled=true;btn.classList.add('loading');
+  document.querySelector('#verifyBtn .btn-text').textContent='LOADING...';
+  document.getElementById('verifyLoading').classList.add('show');
+
+  var errorMessages=[
+    "Payment not received yet. Please wait 30 sec.",
+    "Transaction not found on UPI network.",
+    "Payment pending — try again in 1 minute.",
+    "Amount not credited. Check UPI app.",
+    "Server busy — retry after 30 seconds.",
+    "Verification failed. Please retry.",
+    "No matching transaction found.",
+    "Still waiting for payment confirmation...",
+    "UPI server not responding. Please wait.",
+    "Payment confirmation delayed by bank."
+  ];
+  var waitTime = 2500 + Math.random()*1500;
+
+  setTimeout(function(){
+    document.getElementById('verifyLoading').classList.remove('show');
+    btn.classList.remove('loading');btn.disabled=false;
+    document.querySelector('#verifyBtn .btn-text').textContent='Verify Payment';
+    var box=document.getElementById('errorBox');
+    var msg=errorMessages[Math.floor(Math.random()*errorMessages.length)];
+    box.innerHTML='<b>ⓘ '+msg+'</b><p>Please pay ₹'+currentCardPrice+' and try again.</p>';
+    box.classList.remove('hidden');
+    box.style.display='block';
+    if(navigator.vibrate) navigator.vibrate([80,40,80]);
+    showNotification('⚠️ Payment not received','fa-exclamation-triangle');
+    clearTimeout(box._hideTimer);
+    box._hideTimer=setTimeout(function(){box.classList.add('hidden');box.style.display='';},4000);
+  }, waitTime);
+}
+
+async function downloadQR(){
+  showNotification('⏳ Preparing QR...', 'fa-spinner');
+
+  try{
+    var padding = 60;
+    var qrSize  = 600;
+    var total   = qrSize + padding * 2;
+
+    var out = document.createElement('canvas');
+    out.width  = total;
+    out.height = total;
+    var ctx = out.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, total, total);
+
+    if(currentMethod === 'Binance'){
+      var resp = await fetch(BINANCE_QR, {mode:'cors', cache:'no-cache'});
+      if(!resp.ok) throw new Error('Binance QR fetch failed');
+      var blobUrl = URL.createObjectURL(await resp.blob());
+
+      var bImg = await new Promise(function(resolve, reject){
+        var i = new Image();
+        i.onload  = function(){ resolve(i); };
+        i.onerror = function(){ reject(new Error('Binance image decode failed')); };
+        i.src = blobUrl;
+      });
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bImg, padding, padding, qrSize, qrSize);
+      URL.revokeObjectURL(blobUrl);
+
+    } else {
+      var tempDiv = document.createElement('div');
+      tempDiv.style.cssText = 'position:fixed;left:-99999px;top:0;width:600px;height:600px;';
+      document.body.appendChild(tempDiv);
+
+      try{
+        var amountText = document.getElementById('payAmount').textContent;
+        var amount = amountText.replace('₹','').trim();
+        var qrText = 'upi://pay?pa=' + FIXED_UPI +
+                     '&pn=' + encodeURIComponent(RECEIVER_NAME) +
+                     '&am=' + amount + '&cu=INR';
+
+        new QRCode(tempDiv, {
+          text: qrText,
+          width:  qrSize,
+          height: qrSize,
+          colorDark:  "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        await new Promise(function(r){ setTimeout(r, 200); });
+
+        var qrCanvas = tempDiv.querySelector('canvas');
+        var qrImg    = tempDiv.querySelector('img');
+        var src      = qrCanvas || qrImg;
+
+        if(!src) throw new Error('QR generation returned nothing');
+
+        if(src.tagName === 'IMG' && !src.complete){
+          await new Promise(function(r){
+            src.onload = r; src.onerror = r;
+          });
+        }
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(src, padding, padding, qrSize, qrSize);
+
+      } finally {
+        tempDiv.remove();
+      }
+    }
+
+    var pngBlob = await new Promise(function(resolve, reject){
+      out.toBlob(function(b){
+        if(b) resolve(b);
+        else reject(new Error('Canvas toBlob failed (empty canvas)'));
+      }, 'image/png');
+    });
+
+    var url = URL.createObjectURL(pngBlob);
+    var link = document.createElement('a');
+    link.download = 'CardVault_QR_' + Date.now() + '.png';
+    link.href = url;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function(){
+      if(link.parentNode) link.remove();
+      URL.revokeObjectURL(url);
+    }, 1500);
+
+    showNotification('✅ QR downloaded!', 'fa-download');
+
+  }catch(err){
+    console.error('QR download failed:', err);
+    showNotification('❌ Download failed', 'fa-times-circle');
+    alert(
+      'QR download failed.\n\n' +
+      'Reason: ' + err.message + '\n\n' +
+      'Fallback → Take a screenshot of the QR on screen.'
+    );
+  }
+}
+
+function downloadReceipt(){
+  var text='CARD VAULT — PAYMENT RECEIPT\nOrder ID: '+currentOrderId+'\nAmount: ₹'+currentCardPrice+'\nMethod: '+currentMethod+'\nStatus: COMPLETED';
+  var blob=new Blob([text],{type:'text/plain'});
+  var link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='Receipt_'+currentOrderId+'.txt';
+  link.click();
+  showNotification('📄 Receipt downloaded','fa-file');
+}
+
+function handleScreenshot(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    document.getElementById('screenshotImage').src=ev.target.result;
+    document.getElementById('screenshotName').textContent='📸 '+file.name;
+    document.getElementById('screenshotPreview').classList.add('show');
+    showNotification('📸 Screenshot uploaded!','fa-check-circle');
+  };
+  reader.readAsDataURL(file);
+}
+
+function goHome(){
+  clearInterval(timerInterval);
+  hideAll();
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('liveBar').classList.remove('hidden');
+  setNav('navHome');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showTrending(){
+  hideAll();
+  document.getElementById('trendingScreen').classList.remove('hidden');
+  renderTrending();
+  setNav('navTrending');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setNav(id){
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  var el=document.getElementById(id);
+  if(el) el.classList.add('active');
+}
+
+function navTo(el,tab){
+  if(tab==='home'){ goHome(); }
+  else if(tab==='trending'){ showTrending(); }
+  else if(tab==='refer'){ navToRefer(); }
+  else if(tab==='profile'){ openIdentity(); }
+}
+
+function navToRefer(){document.getElementById('referScreen').classList.add('show');}
+function closeRefer(){document.getElementById('referScreen').classList.remove('show');}
+function copyReferCode(){
+  var code=document.getElementById('referCode').textContent;
+  navigator.clipboard.writeText(code);
+  showNotification('📋 Code copied!','fa-copy');
+}
+function shareWhatsApp(){
+  var code=document.getElementById('referCode').textContent;
+  var text='🎁 Join Card Vault! Use my code: '+code;
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+
+function fireConfetti(){
+  var container=document.getElementById('confettiContainer');
+  if(!container) return;
+  var colors=['#f5b301','#ffd54a','#b8860b','#ffcc33'];
+  for(var i=0;i<20;i++){
+    var p=document.createElement('div');p.className='confetti-piece';
+    p.style.left=Math.random()*100+'%';
+    p.style.top='-20px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.width=(Math.random()*6+4)+'px';p.style.height=(Math.random()*6+4)+'px';
+    p.style.borderRadius=Math.random()>.5?'50%':'2px';
+    p.style.animationDuration=(Math.random()*2+1.5)+'s';
+    p.style.animationDelay=(Math.random()*.4)+'s';
+    container.appendChild(p);
+    setTimeout(function(){p.remove();},3500);
+  }
+}
+
+/* ===== LOGO 5 TAPS → ADMIN ===== */
+var logoTapCount=0, logoTapTimer=null;
+document.addEventListener('DOMContentLoaded',function(){
+  loadAdminSettings();
+  loadStockOverrides();
+  enterApp();
+
+  var logo=document.getElementById('mainLogo');
+  if(logo){
+    logo.addEventListener('click',function(){
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer=setTimeout(function(){logoTapCount=0;},1500);
+      if(logoTapCount>=5){
+        logoTapCount=0;
+        openAdmin();
+      }
+    });
+  }
+
+  if(window.location.search.indexOf('admin=1')>-1){
+    setTimeout(openAdmin,500);
+  }
+});
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;39756cbdfc5e45e1bcf39ef38166c2c1&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+</body></html>
